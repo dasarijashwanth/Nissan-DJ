@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { redirect } from "next/navigation";
-import { AlertCircle, Car as CarIcon } from "lucide-react";
+import { AlertCircle, Car as CarIcon, PiggyBank, Send, TrendingUp } from "lucide-react";
 import { getAuthUser } from "@/lib/supabase";
 import { getSummary, getMonthlyChartData, getMonthsOfHistory, getTransactions } from "@/lib/queries";
 import {
@@ -15,21 +15,26 @@ import {
 import { getBudgetsWithSpending } from "@/lib/budgetQueries";
 import { getDueTodayCount } from "@/lib/recurringQueries";
 import { getUserPreferences } from "@/lib/preferencesQueries";
+import { getIndiaTransfers } from "@/lib/indiaTransferQueries";
+import { getChitFunds } from "@/lib/chitFundQueries";
+import { getStockHoldings, summarizeStocks } from "@/lib/stockQueries";
+import { getUsdToInrRate } from "@/lib/exchangeRate";
 import { getTrackingMode, categoryWhereForMode, scopeWhereForMode } from "@/lib/trackingMode";
 import { calcSavingsRate, getBudgetStatus, groupByCategory } from "@/lib/analyticsUtils";
 import { calcMonthVehicleCost } from "@/lib/vehicleUtils";
 import { getWeeklyStats } from "@/lib/vehicleAnalytics";
-import { monthRange, formatCurrency, formatDate, cn, nowInAppTimezone } from "@/lib/utils";
+import { monthRange, formatCurrency, formatINR, formatDate, cn, nowInAppTimezone } from "@/lib/utils";
 import { Card } from "@/components/ui/Card";
 import { AnimatedAmount } from "@/components/ui/AnimatedAmount";
 import { SummaryCards } from "@/components/SummaryCards";
-import { MonthlyChart } from "@/components/MonthlyChart";
+import { LazyMonthlyChart, LazySpendingDonutChart } from "@/components/dashboard/LazyDashboardCharts";
 import { SavingsRateMeter } from "@/components/SavingsRateMeter";
 import { BudgetStatusStrip } from "@/components/BudgetStatusStrip";
-import { SpendingDonutChart } from "@/components/analytics/SpendingDonutChart";
 import { ExportMenu } from "@/components/ExportMenu";
 import { HeroGreeting } from "@/components/dashboard/HeroGreeting";
 import { WeeklyMileageCard } from "@/components/dashboard/WeeklyMileageCard";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import { FlipStatCard } from "@/components/ui/FlipStatCard";
 
 export default async function DashboardPage() {
   const user = await getAuthUser();
@@ -72,7 +77,20 @@ export default async function DashboardPage() {
 
   // Daily Life gets its own richer dashboard content (recent activity + spending mix) — Vehicle
   // mode's dashboard is untouched, so this only ever fetches/renders on the life-mode path.
-  const periodTransactions = isVehicleMode ? [] : await getTransactions(user.id, start, end, scopeWhere);
+  const [periodTransactions, indiaTransfers, chitFunds, stockHoldings, usdRate] = isVehicleMode
+    ? [[], [], [], [], 84]
+    : await Promise.all([
+        getTransactions(user.id, start, end, scopeWhere),
+        getIndiaTransfers(user.id),
+        getChitFunds(user.id),
+        getStockHoldings(user.id),
+        getUsdToInrRate(),
+      ]);
+  const totalIndiaInr = indiaTransfers.reduce((sum, t) => sum + t.amount, 0);
+  const totalCheetiInr = chitFunds.filter((c) => c.type === "paid").reduce((sum, c) => sum + c.amount, 0);
+  const currentMonthStocks = stockHoldings.filter((h) => h.year === year && h.month === month);
+  const inStockStats = summarizeStocks(currentMonthStocks.filter((h) => h.market === "IN"));
+  const usStockStats = summarizeStocks(currentMonthStocks.filter((h) => h.market === "US"));
   const recentTransactions = periodTransactions.slice(0, 5);
   const donutData = Object.entries(groupByCategory(periodTransactions.filter((t) => t.type === "expense"))).map(
     ([category, amount]) => ({ category, amount })
@@ -138,30 +156,232 @@ export default async function DashboardPage() {
           ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-1">
-          <SavingsRateMeter rate={savingsRate} />
+      <ScrollReveal delay={60}>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div className="lg:col-span-1">
+            <SavingsRateMeter rate={savingsRate} />
+          </div>
+          <div className="flex flex-col justify-center gap-2 lg:col-span-2">
+            <p className="text-xs font-medium text-text-muted">Budget Status</p>
+            <BudgetStatusStrip budgets={budgetPills} />
+            {budgetPills.length === 0 && (
+              <p className="text-sm text-text-muted">
+                No budgets set.{" "}
+                <Link href="/budgets" className="text-indigo-600 underline underline-offset-2 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300">
+                  Set one up
+                </Link>
+                .
+              </p>
+            )}
+          </div>
         </div>
-        <div className="flex flex-col justify-center gap-2 lg:col-span-2">
-          <p className="text-xs font-medium text-text-muted">Budget Status</p>
-          <BudgetStatusStrip budgets={budgetPills} />
-          {budgetPills.length === 0 && (
-            <p className="text-sm text-text-muted">
-              No budgets set.{" "}
-              <Link href="/budgets" className="text-indigo-600 underline underline-offset-2 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300">
-                Set one up
-              </Link>
-              .
-            </p>
-          )}
-        </div>
-      </div>
+      </ScrollReveal>
 
-      <MonthlyChart data={chartData} months={monthsOfHistory} />
+      <ScrollReveal delay={90}>
+        <LazyMonthlyChart data={chartData} months={monthsOfHistory} />
+      </ScrollReveal>
 
       {!isVehicleMode && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <SpendingDonutChart data={donutData} />
+        <>
+          <ScrollReveal delay={110}>
+            <Card className="p-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-medium text-text-secondary">Family Savings &amp; Transfers</p>
+              <div className="flex items-center gap-3 text-xs font-medium">
+                <Link
+                  href="/india"
+                  className="inline-flex items-center gap-1 text-indigo-600 underline underline-offset-2 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
+                >
+                  <Send className="size-3.5" />
+                  Sent to India
+                </Link>
+                <Link
+                  href="/cheeti"
+                  className="inline-flex items-center gap-1 text-indigo-600 underline underline-offset-2 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
+                >
+                  <PiggyBank className="size-3.5" />
+                  Cheeti
+                </Link>
+                <Link
+                  href="/stocks"
+                  className="inline-flex items-center gap-1 text-indigo-600 underline underline-offset-2 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
+                >
+                  <TrendingUp className="size-3.5" />
+                  Stocks
+                </Link>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              <FlipStatCard
+                front={
+                  <>
+                    <p className="text-xs text-text-muted">Sent to India</p>
+                    <p className="mt-1 text-base font-semibold tabular-nums text-text-primary">
+                      <AnimatedAmount value={totalIndiaInr} formatType="inr" />
+                    </p>
+                    <p className="text-[11px] text-text-muted">All time · tap to flip</p>
+                  </>
+                }
+                back={
+                  <>
+                    <p className="text-xs text-text-muted">Approx. USD</p>
+                    <p className="mt-1 text-base font-semibold tabular-nums text-text-primary">
+                      <AnimatedAmount value={usdRate > 0 ? totalIndiaInr / usdRate : 0} formatType="usd" />
+                    </p>
+                    <Link
+                      href="/india"
+                      className="mt-1 text-xs font-medium text-indigo-600 underline underline-offset-2 dark:text-indigo-400"
+                    >
+                      Open India transfers →
+                    </Link>
+                  </>
+                }
+              />
+              <FlipStatCard
+                front={
+                  <>
+                    <p className="text-xs text-text-muted">Cheeti Saved</p>
+                    <p className="mt-1 text-base font-semibold tabular-nums text-text-primary">
+                      <AnimatedAmount value={totalCheetiInr} formatType="inr" />
+                    </p>
+                    <p className="text-[11px] text-text-muted">All time · tap to flip</p>
+                  </>
+                }
+                back={
+                  <>
+                    <p className="text-xs text-text-muted">Approx. USD</p>
+                    <p className="mt-1 text-base font-semibold tabular-nums text-text-primary">
+                      <AnimatedAmount value={usdRate > 0 ? totalCheetiInr / usdRate : 0} formatType="usd" />
+                    </p>
+                    <Link
+                      href="/cheeti"
+                      className="mt-1 text-xs font-medium text-indigo-600 underline underline-offset-2 dark:text-indigo-400"
+                    >
+                      Open Cheeti →
+                    </Link>
+                  </>
+                }
+              />
+              <FlipStatCard
+                front={
+                  <>
+                    <p className="text-xs text-text-muted">IND Stocks</p>
+                    <p className="mt-1 text-base font-semibold tabular-nums text-text-primary">
+                      <AnimatedAmount value={inStockStats.currentValue} formatType="inr" />
+                    </p>
+                    <p
+                      className={cn(
+                        "text-xs tabular-nums font-medium",
+                        inStockStats.profit >= 0
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-red-600 dark:text-red-400"
+                      )}
+                    >
+                      {inStockStats.profit >= 0 ? "+" : "-"}
+                      {formatINR(Math.abs(inStockStats.profit))}
+                    </p>
+                  </>
+                }
+                back={
+                  <>
+                    <p className="text-xs text-text-muted">Invested: {formatINR(inStockStats.invested)}</p>
+                    <p
+                      className={cn(
+                        "mt-0.5 text-xs font-semibold tabular-nums",
+                        inStockStats.profit >= 0
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-red-600 dark:text-red-400"
+                      )}
+                    >
+                      Return: {inStockStats.pct >= 0 ? "+" : ""}
+                      {inStockStats.pct.toFixed(1)}%
+                    </p>
+                    <Link
+                      href="/stocks"
+                      className="mt-1 text-xs font-medium text-indigo-600 underline underline-offset-2 dark:text-indigo-400"
+                    >
+                      Manage IND stocks →
+                    </Link>
+                  </>
+                }
+              />
+              <FlipStatCard
+                front={
+                  <>
+                    <p className="text-xs text-text-muted">USA Stocks</p>
+                    <p className="mt-1 text-base font-semibold tabular-nums text-text-primary">
+                      <AnimatedAmount value={usStockStats.currentValue} formatType="usd" />
+                    </p>
+                    <p
+                      className={cn(
+                        "text-xs tabular-nums font-medium",
+                        usStockStats.profit >= 0
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-red-600 dark:text-red-400"
+                      )}
+                    >
+                      {usStockStats.profit >= 0 ? "+" : "-"}
+                      {formatCurrency(Math.abs(usStockStats.profit))}
+                    </p>
+                  </>
+                }
+                back={
+                  <>
+                    <p className="text-xs text-text-muted">Invested: {formatCurrency(usStockStats.invested)}</p>
+                    <p
+                      className={cn(
+                        "mt-0.5 text-xs font-semibold tabular-nums",
+                        usStockStats.profit >= 0
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-red-600 dark:text-red-400"
+                      )}
+                    >
+                      Return: {usStockStats.pct >= 0 ? "+" : ""}
+                      {usStockStats.pct.toFixed(1)}%
+                    </p>
+                    <Link
+                      href="/stocks"
+                      className="mt-1 text-xs font-medium text-indigo-600 underline underline-offset-2 dark:text-indigo-400"
+                    >
+                      Manage USA stocks →
+                    </Link>
+                  </>
+                }
+              />
+              <FlipStatCard
+                front={
+                  <>
+                    <p className="text-xs text-text-muted">Combined (USD)</p>
+                    <p className="mt-1 text-base font-semibold tabular-nums text-indigo-600 dark:text-indigo-400">
+                      <AnimatedAmount
+                        value={
+                          summary.netBalance +
+                          usStockStats.currentValue +
+                          (usdRate > 0 ? (totalIndiaInr + totalCheetiInr + inStockStats.currentValue) / usdRate : 0)
+                        }
+                        formatType="usd"
+                      />
+                    </p>
+                    <p className="text-[11px] text-text-muted">Net + INR + Stocks</p>
+                  </>
+                }
+                back={
+                  <>
+                    <p className="text-xs text-text-muted">FX rate used</p>
+                    <p className="mt-1 text-sm font-semibold tabular-nums text-text-primary">
+                      ₹{usdRate.toFixed(2)} / $1
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-text-muted">Updated daily</p>
+                  </>
+                }
+              />
+            </div>
+          </Card>
+          </ScrollReveal>
+
+          <ScrollReveal delay={130}>
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <LazySpendingDonutChart data={donutData} />
           <Card className="p-5">
             <div className="mb-4 flex items-center justify-between">
               <p className="text-sm font-medium text-text-secondary">Recent Transactions</p>
@@ -195,7 +415,9 @@ export default async function DashboardPage() {
               </ul>
             )}
           </Card>
-        </div>
+          </div>
+          </ScrollReveal>
+        </>
       )}
     </div>
   );

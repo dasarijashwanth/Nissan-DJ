@@ -1,24 +1,40 @@
 import { useEffect, useState } from "react";
 
-export function useCountUp(target: number, duration = 800): number {
+/**
+ * Smooth 60/120fps count-up using requestAnimationFrame with cubic ease-out.
+ * Automatically respects prefers-reduced-motion.
+ */
+export function useCountUp(target: number, duration = 700): number {
   const [current, setCurrent] = useState(0);
 
   useEffect(() => {
-    let start = 0;
-    const step = target / (duration / 16);
-    const done = (value: number) => (step >= 0 ? value >= target : value <= target);
+    if (
+      typeof window === "undefined" ||
+      duration <= 0 ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      const raf = requestAnimationFrame(() => setCurrent(target));
+      return () => cancelAnimationFrame(raf);
+    }
 
-    const timer = setInterval(() => {
-      start += step;
-      if (done(start)) {
-        setCurrent(target);
-        clearInterval(timer);
+    let rafId = 0;
+    const startTime = performance.now();
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / duration);
+      // Cubic ease-out for a smooth, natural deceleration
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setCurrent(target * eased);
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick);
       } else {
-        setCurrent(step >= 0 ? Math.floor(start) : Math.ceil(start));
+        setCurrent(target);
       }
-    }, 16);
+    };
 
-    return () => clearInterval(timer);
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
   }, [target, duration]);
 
   return current;

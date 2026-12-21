@@ -14,17 +14,27 @@ export default async function BudgetsPage({ searchParams }: PageProps<"/budgets"
 
   const params = await searchParams;
   const now = nowInAppTimezone();
-  const year = Number(params.year) || now.getUTCFullYear();
-  const month = params.month ? Number(params.month) : now.getUTCMonth() + 1;
-
-  const trackingMode = await getTrackingMode();
-  const budgets = await getBudgetsWithSpending(user.id, month, year, categoryWhereForMode(trackingMode));
-
-  const totalBudgeted = budgets.reduce((sum, b) => sum + b.amount, 0);
-  const totalSpent = budgets.reduce((sum, b) => sum + b.spent, 0);
+  const rawYear = Number(params.year);
+  const year = Number.isInteger(rawYear) && rawYear >= 2000 && rawYear <= 2100 ? rawYear : now.getUTCFullYear();
+  const rawMonth = Number(params.month);
+  const month = Number.isInteger(rawMonth) && rawMonth >= 1 && rawMonth <= 12 ? rawMonth : now.getUTCMonth() + 1;
 
   const prev = shiftMonth(year, month, -1);
   const next = shiftMonth(year, month, 1);
+
+  const trackingMode = await getTrackingMode();
+  const categoryWhere = categoryWhereForMode(trackingMode);
+  const [budgets, prevBudgets] = await Promise.all([
+    getBudgetsWithSpending(user.id, month, year, categoryWhere),
+    getBudgetsWithSpending(user.id, prev.month, prev.year, categoryWhere),
+  ]);
+
+  const totalBudgeted = budgets.reduce((sum, b) => sum + b.amount, 0);
+  const totalSpent = budgets.reduce((sum, b) => sum + b.spent, 0);
+  const remaining = totalBudgeted - totalSpent;
+  const previousToCopy = prevBudgets
+    .filter((pb) => !budgets.some((b) => b.category === pb.category))
+    .map((pb) => ({ category: pb.category, amount: pb.amount }));
 
   return (
     <div className="space-y-6">
@@ -69,13 +79,17 @@ export default async function BudgetsPage({ searchParams }: PageProps<"/budgets"
         </Card>
         <Card className="p-4">
           <p className="text-xs font-medium text-text-muted">Remaining</p>
-          <p className="mt-1 text-lg font-semibold text-indigo-600 tabular-nums">
-            {formatCurrency(totalBudgeted - totalSpent)}
+          <p
+            className={`mt-1 text-lg font-semibold tabular-nums ${
+              remaining < 0 ? "text-red-600 dark:text-red-400" : "text-indigo-600 dark:text-indigo-400"
+            }`}
+          >
+            {formatCurrency(remaining)}
           </p>
         </Card>
       </div>
 
-      <BudgetOverviewGrid budgets={budgets} month={month} year={year} />
+      <BudgetOverviewGrid budgets={budgets} month={month} year={year} previousBudgets={previousToCopy} />
     </div>
   );
 }

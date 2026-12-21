@@ -16,6 +16,7 @@ import {
   Settings,
   LogOut,
   ShieldCheck,
+  TrendingUp,
 } from "lucide-react";
 import { logout } from "@/app/(auth)/actions";
 import { cn } from "@/lib/utils";
@@ -49,6 +50,7 @@ const NAV_SECTIONS = [
     items: [
       { href: "/india", label: "Sent to India", icon: Send },
       { href: "/cheeti", label: "Cheeti", icon: PiggyBank },
+      { href: "/stocks", label: "Stocks", icon: TrendingUp },
     ],
   },
 ] as const;

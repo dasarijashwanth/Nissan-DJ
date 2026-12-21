@@ -31,6 +31,8 @@ import { QuickLogButtons } from "@/components/vehicles/QuickLogButtons";
 import { OdometerChart } from "@/components/vehicles/OdometerChart";
 import { DailyOdometerWidget } from "@/components/vehicles/DailyOdometerWidget";
 import { EveningOdometerReminder } from "@/components/vehicles/EveningOdometerReminder";
+import { CalendarReminderButton } from "@/components/vehicles/CalendarReminderButton";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 const ACTIVITY_ICON = { fuel: Fuel, maintenance: Wrench, repair: Hammer } as const;
 
@@ -77,8 +79,8 @@ export default async function VehiclePage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-white">{vehicle.nickname}</h1>
-        <p className="text-sm text-slate-400">Everything about your car, in one place.</p>
+        <h1 className="text-xl font-semibold text-text-primary">{vehicle.nickname}</h1>
+        <p className="text-sm text-text-muted">Everything about your car, in one place.</p>
       </div>
 
       <EveningOdometerReminder vehicleId={vehicle.id} />
@@ -114,13 +116,15 @@ export default async function VehiclePage({
         ))}
       </div>
 
-      <CarStatsRow
-        totalSpend={totalSpend}
-        costPerMile={costPerMile}
-        totalMiles={Math.max(0, currentOdometer - startOdometer)}
-        avgMPG={avgMPG}
-        monthCost={monthCost}
-      />
+      <ScrollReveal>
+        <CarStatsRow
+          totalSpend={totalSpend}
+          costPerMile={costPerMile}
+          totalMiles={Math.max(0, currentOdometer - startOdometer)}
+          avgMPG={avgMPG}
+          monthCost={monthCost}
+        />
+      </ScrollReveal>
 
       <QuickLogButtons vehicleId={vehicle.id} currentOdometer={currentOdometer} />
 
@@ -128,29 +132,41 @@ export default async function VehiclePage({
         <div className="space-y-2">
           <p className="text-sm font-medium text-text-secondary">Upcoming Reminders</p>
           {dueMaintenance.map((l) => (
-            <Card key={l.id} className="flex items-center gap-3 border-amber-500/30 bg-amber-500/10 p-4">
+            <Card key={l.id} className="flex flex-wrap items-center gap-3 border-amber-500/30 bg-amber-500/10 p-4">
               <AlertTriangle className="size-5 shrink-0 text-amber-600 dark:text-amber-400" />
               <p className="text-sm text-amber-800 dark:text-amber-300">
                 <span className="font-medium">{l.type}</span> due{" "}
                 {l.nextDueDate ? `by ${formatDate(l.nextDueDate)}` : ""}
                 {l.nextDueMiles ? ` at ${formatMiles(l.nextDueMiles)}` : ""}
               </p>
+              {l.nextDueDate && (
+                <CalendarReminderButton
+                  title={`${vehicle.nickname}: ${l.type} due`}
+                  date={l.nextDueDate}
+                  description={l.nextDueMiles ? `Due at ${formatMiles(l.nextDueMiles)}` : undefined}
+                />
+              )}
             </Card>
           ))}
           {dueInsurance.map((p) => (
-            <Card key={p.id} className="flex items-center gap-3 border-amber-500/30 bg-amber-500/10 p-4">
+            <Card key={p.id} className="flex flex-wrap items-center gap-3 border-amber-500/30 bg-amber-500/10 p-4">
               <AlertTriangle className="size-5 shrink-0 text-amber-600 dark:text-amber-400" />
               <p className="text-sm text-amber-800 dark:text-amber-300">
                 <span className="font-medium">{p.provider}</span> insurance renews in{" "}
                 {daysUntil(p.renewalDate)} days ({formatDate(p.renewalDate)})
               </p>
+              <CalendarReminderButton
+                title={`${vehicle.nickname}: ${p.provider} insurance renewal`}
+                date={p.renewalDate}
+              />
             </Card>
           ))}
         </div>
       )}
 
-      <Card className="p-5">
-        <p className="mb-4 text-sm font-medium text-text-secondary">Recent Activity</p>
+      <ScrollReveal delay={60}>
+        <Card className="p-5">
+          <p className="mb-4 text-sm font-medium text-text-secondary">Recent Activity</p>
         {activity.length === 0 ? (
           <div className="flex flex-col items-center gap-2 py-8 text-center">
             <Inbox className="size-6 text-slate-300" />
@@ -185,8 +201,11 @@ export default async function VehiclePage({
           </ul>
         )}
       </Card>
+      </ScrollReveal>
 
-      <OdometerChart odometerLogs={odometerLogs} />
+      <ScrollReveal delay={90}>
+        <OdometerChart odometerLogs={odometerLogs} />
+      </ScrollReveal>
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Target } from "lucide-react";
+import { Copy, Plus, Target } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { BudgetCard } from "@/components/budgets/BudgetCard";
@@ -13,14 +13,41 @@ export function BudgetOverviewGrid({
   budgets,
   month,
   year,
+  previousBudgets = [],
 }: {
   budgets: BudgetWithSpending[];
   month: number;
   year: number;
+  previousBudgets?: { category: string; amount: number }[];
 }) {
   const router = useRouter();
   const [formOpen, setFormOpen] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [copying, setCopying] = useState(false);
+
+  async function handleCopyPrevious() {
+    if (previousBudgets.length === 0) return;
+    setCopying(true);
+    try {
+      await Promise.all(
+        previousBudgets.map((b) =>
+          fetch("/api/budgets", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              category: b.category,
+              amount: String(b.amount),
+              month: String(month),
+              year: String(year),
+            }),
+          })
+        )
+      );
+      router.refresh();
+    } finally {
+      setCopying(false);
+    }
+  }
 
   async function handleDelete(id: string) {
     if (!confirm("Remove this budget?")) return;
@@ -45,10 +72,18 @@ export function BudgetOverviewGrid({
           <p className="max-w-xs text-sm text-text-muted">
             Set a monthly limit per category to start tracking your spending.
           </p>
-          <Button onClick={() => setFormOpen(true)} className="mt-2">
-            <Plus className="size-4" />
-            Add Budget
-          </Button>
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+            <Button onClick={() => setFormOpen(true)}>
+              <Plus className="size-4" />
+              Add Budget
+            </Button>
+            {previousBudgets.length > 0 && (
+              <Button variant="outline" onClick={handleCopyPrevious} loading={copying}>
+                <Copy className="size-4" />
+                Copy last month ({previousBudgets.length})
+              </Button>
+            )}
+          </div>
         </Card>
         <BudgetForm key={formOpen ? "open" : "closed"} open={formOpen} onClose={() => setFormOpen(false)} month={month} year={year} />
       </>
@@ -57,7 +92,13 @@ export function BudgetOverviewGrid({
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end gap-2">
+        {previousBudgets.length > 0 && (
+          <Button variant="outline" onClick={handleCopyPrevious} loading={copying}>
+            <Copy className="size-4" />
+            Copy last month ({previousBudgets.length})
+          </Button>
+        )}
         <Button onClick={() => setFormOpen(true)}>
           <Plus className="size-4" />
           Add Budget

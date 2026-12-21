@@ -46,7 +46,7 @@ export function MonthOverMonthCard({ data }: { data: MonthOverMonthDatum[] }) {
               labelStyle={{ color: "var(--text-primary)" }}
               itemStyle={{ color: "var(--text-secondary)" }}
             />
-            <Bar dataKey="previous" fill="#94a3b8" radius={[4, 4, 0, 0]} maxBarSize={24} name="Previous month" />
+            <Bar dataKey="previous" fill="var(--chart-axis)" radius={[4, 4, 0, 0]} maxBarSize={24} name="Previous month" />
             <Bar dataKey="current" fill="#4f46e5" radius={[4, 4, 0, 0]} maxBarSize={24} name="Current month">
               <LabelList dataKey="changeLabel" position="top" style={{ fontSize: 11, fill: "var(--chart-axis)" }} />
             </Bar>

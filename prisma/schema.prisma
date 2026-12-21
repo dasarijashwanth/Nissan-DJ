@@ -21,6 +21,7 @@ model User {
   chitFunds      ChitFund[]
   chitFundPlans  ChitFundPlan[]
   loansGiven     LoanGiven[]
+  stockHoldings  StockHolding[]
   pushSubscriptions PushSubscription[]
   preferences    Json?
 }
@@ -67,6 +68,25 @@ model ChitFund {
 
   @@index([userId])
   @@index([date])
+}
+
+/** Monthly stock portfolio tracker (separate India "IN" in INR and USA "US" in USD) — purely informational, never counted in income/expense totals. Profit is computed as currentValue - invested. */
+model StockHolding {
+  id           String   @id @default(uuid())
+  userId       String
+  market       String   // "IN" | "US"
+  name         String
+  invested     Float
+  currentValue Float
+  month        Int      // 1-12
+  year         Int
+  notes        String?
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([userId, market])
+  @@index([userId, year, month])
 }
 
 /** A private loan given to someone, at a monthly interest rate — tracks Outstanding Amount (principal plus any interest accrued since startDate that hasn't yet shown up as a "received" ChitFund entry for the same borrowerName). Purely informational, like the rest of Cheeti. */

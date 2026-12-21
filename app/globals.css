@@ -253,6 +253,11 @@ code,
 .card-stat {
   position: relative;
   overflow: hidden;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease;
+}
+.card-stat:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 .card-stat::before {
   content: "";
@@ -264,4 +269,71 @@ code,
   border-radius: 0 var(--radius-lg) 0 100%;
   opacity: 0.08;
   background: var(--card-accent-color, var(--color-primary));
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* GPU-only scroll reveal — safe for 60fps & zero layout shift */
+.scroll-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 520ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Smooth GPU 3D Flip Card */
+.flip-card {
+  perspective: 1000px;
+}
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  transform-style: preserve-3d;
+  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.flip-card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+.flip-card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.flip-card-back {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .scroll-reveal,
+  .scroll-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .flip-card-inner {
+    transition: none;
+  }
+  .card-stat,
+  .card-stat:hover {
+    transform: none;
+    transition: none;
+  }
 }

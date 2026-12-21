@@ -13,6 +13,7 @@ import { InstallPrompt } from "@/components/InstallPrompt";
 import { GlobalShortcuts } from "@/components/GlobalShortcuts";
 import { PageBackground } from "@/components/backgrounds/PageBackground";
 import { VehicleProvider } from "@/contexts/VehicleContext";
+import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const supabase = await createClient();
@@ -29,6 +30,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   return (
     <VehicleProvider>
       <div className="min-h-screen">
+        <ScrollProgressBar />
         <PageBackground variant="finance" />
         <Sidebar
           userEmail={user?.email ?? ""}
@@ -45,9 +47,11 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           </div>
           <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">{children}</div>
         </main>
-        {vehicle && (
-          <GlobalShortcuts vehicleId={vehicle.id} currentOdometer={currentOdometer} trackingMode={trackingMode} />
-        )}
+        <GlobalShortcuts
+          vehicleId={vehicle?.id ?? ""}
+          currentOdometer={currentOdometer}
+          trackingMode={vehicle ? trackingMode : "life"}
+        />
         <InstallPrompt />
       </div>
     </VehicleProvider>
