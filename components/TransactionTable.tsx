@@ -13,7 +13,6 @@ import { SwipeableRow } from "@/components/ui/SwipeableRow";
 import { CATEGORIES, type Transaction } from "@/lib/types";
 import { cn, formatCurrency, formatDate } from "@/lib/utils";
 
-const PAGE_SIZE = 10;
 type SortKey = "date" | "amount" | "title";
 
 export function TransactionTable({ transactions }: { transactions: Transaction[] }) {
@@ -25,7 +24,6 @@ export function TransactionTable({ transactions }: { transactions: Transaction[]
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [sortKey, setSortKey] = useState<SortKey>("date");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
-  const [page, setPage] = useState(1);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Transaction | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -45,10 +43,6 @@ export function TransactionTable({ transactions }: { transactions: Transaction[]
       });
   }, [transactions, search, typeFilter, categoryFilter, sortKey, sortDir]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const pageItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-
   function toggleSort(key: SortKey) {
     if (sortKey === key) {
       setSortDir((d) => (d === "asc" ? "desc" : "asc"));
@@ -56,7 +50,6 @@ export function TransactionTable({ transactions }: { transactions: Transaction[]
       setSortKey(key);
       setSortDir("desc");
     }
-    setPage(1);
   }
 
   function openAdd() {
@@ -120,18 +113,12 @@ export function TransactionTable({ transactions }: { transactions: Transaction[]
             type="search"
             placeholder="Search transactions..."
             value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
+            onChange={(e) => setSearch(e.target.value)}
             className="w-full sm:w-56"
           />
           <Select
             value={typeFilter}
-            onChange={(e) => {
-              setTypeFilter(e.target.value as typeof typeFilter);
-              setPage(1);
-            }}
+            onChange={(e) => setTypeFilter(e.target.value as typeof typeFilter)}
             className="w-auto"
           >
             <option value="all">All types</option>
@@ -140,10 +127,7 @@ export function TransactionTable({ transactions }: { transactions: Transaction[]
           </Select>
           <Select
             value={categoryFilter}
-            onChange={(e) => {
-              setCategoryFilter(e.target.value);
-              setPage(1);
-            }}
+            onChange={(e) => setCategoryFilter(e.target.value)}
             className="w-auto"
           >
             <option value="all">All categories</option>
@@ -178,7 +162,7 @@ export function TransactionTable({ transactions }: { transactions: Transaction[]
                 </tr>
               </thead>
               <tbody>
-                {pageItems.map((t) => (
+                {filtered.map((t) => (
                   <SwipeableRow
                     key={t.id}
                     onDelete={() => handleDelete(t.id)}
@@ -224,29 +208,11 @@ export function TransactionTable({ transactions }: { transactions: Transaction[]
           </div>
         )}
 
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-black/[0.08] px-4 py-3">
-            <p className="text-sm text-text-muted">
-              Page {currentPage} of {totalPages}
+        {filtered.length > 0 && (
+          <div className="border-t border-black/[0.08] px-4 py-2.5">
+            <p className="text-xs text-text-muted">
+              Showing all {filtered.length} transaction{filtered.length === 1 ? "" : "s"}
             </p>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={currentPage === 1}
-                onClick={() => setPage((p) => p - 1)}
-              >
-                Previous
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={currentPage === totalPages}
-                onClick={() => setPage((p) => p + 1)}
-              >
-                Next
-              </Button>
-            </div>
           </div>
         )}
       </Card>
