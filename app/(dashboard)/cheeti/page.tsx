@@ -19,6 +19,7 @@ import { ChitFundGrowthChart } from "@/components/ChitFundGrowthChart";
 import { ChitFundByGroupChart } from "@/components/ChitFundByGroupChart";
 import { ChitFundPlanList } from "@/components/ChitFundPlanList";
 import { LoanGivenList } from "@/components/LoanGivenList";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 export default async function CheetiPage() {
   const user = await getAuthUser();
@@ -81,27 +82,37 @@ export default async function CheetiPage() {
         </div>
       )}
 
-      <div>
-        <p className="mb-3 text-sm font-medium text-text-secondary">Loans Given</p>
-        <LoanGivenList loans={loans} contributions={contributions} usdRate={usdRate} />
-      </div>
+      <ScrollReveal>
+        <div>
+          <p className="mb-3 text-sm font-medium text-text-secondary">Loans Given</p>
+          <LoanGivenList loans={loans} contributions={contributions} usdRate={usdRate} />
+        </div>
+      </ScrollReveal>
 
-      <div>
-        <p className="mb-3 text-sm font-medium text-text-secondary">Recurring Plans</p>
-        <ChitFundPlanList plans={plans} usdRate={usdRate} />
-      </div>
+      <ScrollReveal delay={60}>
+        <div>
+          <p className="mb-3 text-sm font-medium text-text-secondary">Recurring Plans</p>
+          <ChitFundPlanList plans={plans} usdRate={usdRate} />
+        </div>
+      </ScrollReveal>
 
-      <ChitFundGrowthChart data={getChitFundCumulativeTrend(contributions, 6)} />
+      <ScrollReveal delay={80}>
+        <ChitFundGrowthChart data={getChitFundCumulativeTrend(contributions, 6)} />
+      </ScrollReveal>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <ChitFundTrendChart data={getChitFundMonthlyTrend(contributions, 6)} />
-        <ChitFundByGroupChart data={groupChitFundsByGroup(contributions)} usdRate={usdRate} />
-      </div>
+      <ScrollReveal delay={100}>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <ChitFundTrendChart data={getChitFundMonthlyTrend(contributions, 6)} />
+          <ChitFundByGroupChart data={groupChitFundsByGroup(contributions)} usdRate={usdRate} />
+        </div>
+      </ScrollReveal>
 
-      <div>
-        <p className="mb-3 text-sm font-medium text-text-secondary">All Contributions</p>
-        <ChitFundTable contributions={contributions} usdRate={usdRate} />
-      </div>
+      <ScrollReveal delay={120}>
+        <div>
+          <p className="mb-3 text-sm font-medium text-text-secondary">All Contributions</p>
+          <ChitFundTable contributions={contributions} usdRate={usdRate} />
+        </div>
+      </ScrollReveal>
     </div>
   );
 }

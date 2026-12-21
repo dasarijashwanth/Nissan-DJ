@@ -13,6 +13,7 @@ import { AnimatedAmount } from "@/components/ui/AnimatedAmount";
 import { IndiaTransferTable } from "@/components/IndiaTransferTable";
 import { IndiaTransferTrendChart } from "@/components/IndiaTransferTrendChart";
 import { IndiaTransferByRecipientChart } from "@/components/IndiaTransferByRecipientChart";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 export default async function IndiaTransfersPage() {
   const user = await getAuthUser();
@@ -50,12 +51,16 @@ export default async function IndiaTransfersPage() {
         <SummaryStat label="All Time" amount={totalAllTime} usdRate={usdRate} delayMs={120} />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <IndiaTransferTrendChart data={getIndiaTransferMonthlyTrend(transfers, 6)} />
-        <IndiaTransferByRecipientChart data={groupIndiaTransfersByRecipient(transfers)} />
-      </div>
+      <ScrollReveal delay={60}>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <IndiaTransferTrendChart data={getIndiaTransferMonthlyTrend(transfers, 6)} />
+          <IndiaTransferByRecipientChart data={groupIndiaTransfersByRecipient(transfers)} />
+        </div>
+      </ScrollReveal>
 
-      <IndiaTransferTable transfers={transfers} usdRate={usdRate} />
+      <ScrollReveal delay={100}>
+        <IndiaTransferTable transfers={transfers} usdRate={usdRate} />
+      </ScrollReveal>
     </div>
   );
 }

@@ -3,9 +3,9 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Thin GPU-accelerated scroll progress bar fixed to the top of the viewport.
+ * Crisp GPU-accelerated scroll progress bar fixed to the top of the viewport.
  * Uses transform: scaleX() via requestAnimationFrame and a passive scroll listener
- * so scrolling never triggers layout recalculations.
+ * for silky 60/120fps scrolling with zero layout recalculations.
  */
 export function ScrollProgressBar() {
   const barRef = useRef<HTMLDivElement>(null);
@@ -40,11 +40,11 @@ export function ScrollProgressBar() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px] bg-transparent"
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] bg-transparent"
     >
       <div
         ref={barRef}
-        className="h-full origin-left bg-gradient-to-r from-indigo-500 via-violet-500 to-amber-400 will-change-transform"
+        className="h-full origin-left bg-gradient-to-r from-indigo-500 via-violet-500 to-amber-400 shadow-[0_0_10px_rgba(99,102,241,0.55)] will-change-transform"
         style={{ transform: "scaleX(0)" }}
       />
     </div>

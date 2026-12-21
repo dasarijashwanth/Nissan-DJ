@@ -275,18 +275,18 @@ html {
   scroll-behavior: smooth;
 }
 
-/* GPU-only scroll reveal — safe for 60fps & zero layout shift */
+/* GPU-only scroll reveal — silky 60fps glide + subtle scale, zero layout shift */
 .scroll-reveal {
   opacity: 0;
-  transform: translate3d(0, 18px, 0);
+  transform: translate3d(0, 32px, 0) scale(0.985);
   transition:
-    opacity 520ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 680ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
 }
 .scroll-reveal.is-visible {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 /* Smooth GPU 3D Flip Card */

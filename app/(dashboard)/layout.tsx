@@ -40,7 +40,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         />
         <main className="pb-20 lg:pb-0 lg:pl-[248px]">
           <OfflineBanner />
-          <div className="flex h-14 items-center justify-end gap-2 border-b border-black/[0.06] bg-surface-card px-4 sm:px-6 lg:px-8">
+          <div className="sticky top-0 z-20 flex h-14 items-center justify-end gap-2 border-b border-black/[0.06] bg-surface-card/85 px-4 backdrop-blur-md transition-colors sm:px-6 lg:px-8">
             <TrackingModeToggle mode={trackingMode} />
             <ThemeToggle />
             <AlertBell />

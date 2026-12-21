@@ -4,18 +4,20 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Zero-dependency scroll-reveal wrapper using IntersectionObserver.
- * Animates only GPU-composited properties (transform, opacity) and respects
- * prefers-reduced-motion automatically via CSS in globals.css.
+ * Silky GPU-composited scroll-reveal wrapper using IntersectionObserver.
+ * Animates transform (translate3d + subtle scale) and opacity cleanly on scroll,
+ * and respects prefers-reduced-motion via CSS in globals.css.
  */
 export function ScrollReveal({
   children,
   className,
   delay = 0,
+  replay = true,
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
+  replay?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -37,24 +39,28 @@ export function ScrollReveal({
         for (const entry of entries) {
           if (entry.isIntersecting) {
             setVisible(true);
-            observer.unobserve(entry.target);
+            if (!replay) observer.unobserve(entry.target);
+          } else if (replay && entry.boundingClientRect.top > 0) {
+            // Reset only when scrolled back above the element so scrolling down replays smoothly
+            setVisible(false);
           }
         }
       },
-      { threshold: 0.08, rootMargin: "0px 0px -32px 0px" }
+      { threshold: 0.06, rootMargin: "0px 0px -40px 0px" }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [replay]);
 
   return (
     <div
       ref={ref}
       className={cn("scroll-reveal", visible && "is-visible", className)}
-      style={delay > 0 ? { transitionDelay: `${delay}ms` } : undefined}
+      style={delay > 0 && visible ? { transitionDelay: `${delay}ms` } : undefined}
     >
       {children}
     </div>
   );
 }
+
