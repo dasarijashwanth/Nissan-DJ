@@ -131,7 +131,7 @@ export default async function DashboardPage() {
             >
               <CarIcon className="size-6 text-amber-500" />
               <p className="text-sm font-medium text-text-secondary">No vehicle yet</p>
-              <Link href="/vehicles/new" className="text-sm font-medium text-indigo-600 hover:text-indigo-700">
+              <Link href="/vehicles/new" className="text-sm font-medium text-indigo-600 underline underline-offset-2 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300">
                 Add your vehicle →
               </Link>
             </Card>
@@ -148,7 +148,7 @@ export default async function DashboardPage() {
           {budgetPills.length === 0 && (
             <p className="text-sm text-text-muted">
               No budgets set.{" "}
-              <Link href="/budgets" className="text-indigo-600 hover:text-indigo-700">
+              <Link href="/budgets" className="text-indigo-600 underline underline-offset-2 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300">
                 Set one up
               </Link>
               .
@@ -165,7 +165,7 @@ export default async function DashboardPage() {
           <Card className="p-5">
             <div className="mb-4 flex items-center justify-between">
               <p className="text-sm font-medium text-text-secondary">Recent Transactions</p>
-              <Link href="/transactions" className="text-xs font-medium text-indigo-600 hover:text-indigo-700">
+              <Link href="/transactions" className="text-xs font-medium text-indigo-600 underline underline-offset-2 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300">
                 View all
               </Link>
             </div>

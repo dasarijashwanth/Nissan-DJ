@@ -1,4 +1,3 @@
-@import url("https://cdn.jsdelivr.net/npm/cal-sans@1.0.1/index.css");
 @import "tailwindcss";
 
 /* Route Tailwind's dark: variant through our manual [data-theme] toggle instead of OS preference. */
@@ -28,11 +27,11 @@
   /* Text */
   --text-primary: #0f172a; /* slate-900 */
   --text-secondary: #475569; /* slate-600 */
-  --text-muted: #94a3b8; /* slate-400 */
+  --text-muted: #475569; /* slate-600 — meets WCAG AA 4.5:1 on light surfaces */
   --text-inverse: #f8fafc; /* on dark bg */
 
   /* Typography scale */
-  --font-display: "Cal Sans", var(--font-inter), sans-serif;
+  --font-display: var(--font-inter), sans-serif;
 
   --text-xs: 0.75rem; /* 12px */
   --text-sm: 0.875rem; /* 14px */
@@ -79,7 +78,7 @@
   --surface-sidebar: #070b14;
   --text-primary: #f1f5f9;
   --text-secondary: #94a3b8;
-  --text-muted: #475569;
+  --text-muted: #94a3b8; /* slate-400 — meets WCAG AA 4.5:1 on dark surfaces */
   --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.2);
 
   --chart-grid: rgba(255, 255, 255, 0.08);

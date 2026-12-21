@@ -30,7 +30,7 @@ export default async function SettingsPage() {
       ) : (
         <Card className="p-5 text-center text-sm text-text-muted">
           No vehicle yet.{" "}
-          <Link href="/vehicles/new" className="font-medium text-indigo-600 hover:text-indigo-700">
+          <Link href="/vehicles/new" className="font-medium text-indigo-600 underline underline-offset-2 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300">
             Add one
           </Link>{" "}
           to manage its settings here.

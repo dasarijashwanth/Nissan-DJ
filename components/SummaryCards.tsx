@@ -34,7 +34,7 @@ const STATS = [
     label: "Net Balance",
     icon: Wallet,
     iconClass: "bg-indigo-500/12 text-indigo-600 dark:text-indigo-400",
-    valueClass: "text-indigo-600",
+    valueClass: "text-indigo-600 dark:text-indigo-400",
     accentColor: "var(--color-primary)",
   },
 ];

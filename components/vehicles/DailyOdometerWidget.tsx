@@ -78,7 +78,7 @@ export function DailyOdometerWidget({
           <MapPin className="size-4 text-amber-500" />
           Today&apos;s Drive
         </div>
-        <span className="text-xs text-text-muted">{formatDate(new Date())}</span>
+        <span className="text-xs text-text-muted">{formatDate(today)}</span>
       </div>
 
       <div className="mt-4 flex flex-wrap items-end gap-3">

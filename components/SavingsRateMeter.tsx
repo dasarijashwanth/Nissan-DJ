@@ -33,7 +33,7 @@ export function SavingsRateMeter({ rate }: { rate: number }) {
           textAnchor="middle"
           dominantBaseline="central"
           className="rotate-90"
-          style={{ transformOrigin: "center", fontSize: 18, fontWeight: 600, fill: "#0f172a" }}
+          style={{ transformOrigin: "center", fontSize: 18, fontWeight: 600, fill: "var(--text-primary)" }}
         >
           <AnimatedAmount value={rate} formatType="percent0" />
         </text>
