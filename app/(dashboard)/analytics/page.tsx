@@ -36,6 +36,7 @@ import { WeeklyMilesChart } from "@/components/analytics/WeeklyMilesChart";
 import { MonthOverMonthCard } from "@/components/analytics/MonthOverMonthCard";
 import { VehicleComparisonChart } from "@/components/analytics/VehicleComparisonChart";
 import { CustomRangePicker } from "@/components/analytics/CustomRangePicker";
+import { DebtClearedCelebration } from "@/components/analytics/DebtClearedCelebration";
 import { ExportMenu } from "@/components/ExportMenu";
 
 const PERIOD_TABS: { key: AnalyticsPeriod; label: string }[] = [
@@ -114,6 +115,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/analyt
   const periodIncome = periodTransactions.filter((t) => t.type === "income").reduce((s, t) => s + t.amount, 0);
   const periodExpenses = periodTransactions.filter((t) => t.type === "expense").reduce((s, t) => s + t.amount, 0);
   const netSavings = periodIncome - periodExpenses;
+  const debtCleared = isVehicleMode && selectedPeriod === "all" && periodTransactions.length > 0 && netSavings >= 0;
   const savingsRate = calcSavingsRate(periodIncome, periodExpenses);
   const avgMonthlySpend = periodExpenses / months;
 
@@ -236,8 +238,13 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/analyt
         <VehicleComparisonChart data={vehicleComparison} />
       ) : (
         <>
+      {debtCleared && <DebtClearedCelebration amount={netSavings} />}
+
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="p-5" style={{ animationDelay: "0ms" } as CSSProperties}>
+        <Card
+          className={cn("card-stat p-5", debtCleared && "ring-2 ring-emerald-500/40")}
+          style={{ animationDelay: "0ms" } as CSSProperties}
+        >
           <div className="flex items-center gap-3">
             <div className="flex size-10 items-center justify-center rounded-lg bg-indigo-500/12 text-indigo-600 dark:text-indigo-400">
               <Wallet className="size-5" />
