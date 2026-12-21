@@ -25,19 +25,23 @@ export async function isAlertOwnedBy(alertId: string, userId: string): Promise<b
   return alert?.userId === userId;
 }
 
-/** Skips creation if the same type+title alert was already created today, to avoid daily duplicates. */
+/** Skips creation if the same type+title alert was already created within dedupeDays (default 1 day). */
 export async function createAlertIfNotDuplicate(
   userId: string,
   type: AlertType,
   title: string,
   message: string,
-  link?: string | null
+  link?: string | null,
+  dedupeDays = 1
 ) {
-  const startOfDay = nowInAppTimezone();
-  startOfDay.setUTCHours(0, 0, 0, 0);
+  const since = nowInAppTimezone();
+  since.setUTCHours(0, 0, 0, 0);
+  if (dedupeDays > 1) {
+    since.setUTCDate(since.getUTCDate() - (dedupeDays - 1));
+  }
 
   const existing = await prisma.alert.findFirst({
-    where: { userId, type, title, createdAt: { gte: startOfDay } },
+    where: { userId, type, title, createdAt: { gte: since } },
     select: { id: true },
   });
   if (existing) return null;

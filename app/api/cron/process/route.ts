@@ -14,9 +14,9 @@ import {
 import { monthRange } from "@/lib/utils";
 import type { AlertType, UserPreferences } from "@/lib/types";
 
-const MAINTENANCE_DUE_DAYS = 14;
+const MAINTENANCE_DUE_DAYS = 5;
 const OIL_CHANGE_DUE_MILES = 500;
-const INSURANCE_DUE_DAYS = 30;
+const INSURANCE_DUE_DAYS = 5;
 const MPG_DROP_THRESHOLD = 0.85; // alert if this month's MPG is below 85% of last month's
 const FUEL_PRICE_SPIKE_THRESHOLD = 1.1; // alert if this month's avg price/gallon is above 110% of last month's
 
@@ -100,20 +100,22 @@ export async function GET(request: Request) {
           "oil_change_due" satisfies AlertType,
           `${log.type} due soon`,
           `${log.type} due in ~${remaining} miles`,
-          `/vehicles/${vehicle.id}/maintenance`
+          `/vehicles/${vehicle.id}/maintenance`,
+          7
         );
         if (created) alertsCreated++;
       }
 
       if (log.nextDueDate) {
         const days = daysUntil(log.nextDueDate);
-        if (days <= MAINTENANCE_DUE_DAYS) {
+        if (days >= 0 && days <= MAINTENANCE_DUE_DAYS) {
           const created = await createAlertIfNotDuplicate(
             vehicle.userId,
             "maintenance_due" satisfies AlertType,
             `${log.type} due soon`,
-            days <= 0 ? `${log.type} is overdue` : `${log.type} due in ${days} days`,
-            `/vehicles/${vehicle.id}/maintenance`
+            days === 0 ? `${log.type} is due today` : `${log.type} due in ${days} day${days === 1 ? "" : "s"}`,
+            `/vehicles/${vehicle.id}/maintenance`,
+            7
           );
           if (created) alertsCreated++;
         }
@@ -122,13 +124,16 @@ export async function GET(request: Request) {
 
     if (latestPolicy) {
       const days = daysUntil(latestPolicy.renewalDate.toISOString());
-      if (days <= INSURANCE_DUE_DAYS) {
+      if (days >= 0 && days <= INSURANCE_DUE_DAYS) {
         const created = await createAlertIfNotDuplicate(
           vehicle.userId,
           "insurance_due" satisfies AlertType,
           `${latestPolicy.provider} insurance renewal`,
-          days <= 0 ? `${latestPolicy.provider} insurance has renewed` : `Insurance renews in ${days} days`,
-          `/vehicles/${vehicle.id}/insurance`
+          days === 0
+            ? `${latestPolicy.provider} insurance renews today`
+            : `Insurance renews in ${days} day${days === 1 ? "" : "s"}`,
+          `/vehicles/${vehicle.id}/insurance`,
+          7
         );
         if (created) alertsCreated++;
       }
