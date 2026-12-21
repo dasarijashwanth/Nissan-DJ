@@ -42,8 +42,18 @@ export async function POST(request: Request) {
   const { valid, errors, data } = validateStockInput(body);
   if (!valid) return NextResponse.json({ errors }, { status: 400 });
 
-  const row = await prisma.stockHolding.create({
-    data: { userId: user.id, ...data },
-  });
-  return NextResponse.json({ ...row, createdAt: row.createdAt.toISOString() }, { status: 201 });
+  try {
+    const row = await prisma.stockHolding.create({
+      data: { userId: user.id, ...data },
+    });
+    return NextResponse.json({ ...row, createdAt: row.createdAt.toISOString() }, { status: 201 });
+  } catch (err) {
+    if ((err as { code?: string })?.code === "P2021") {
+      return NextResponse.json(
+        { error: "Stocks table is not set up in the database yet. Run the StockHolding SQL migration in Supabase." },
+        { status: 503 }
+      );
+    }
+    throw err;
+  }
 }

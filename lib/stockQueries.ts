@@ -16,16 +16,22 @@ export interface StockHoldingDTO {
 }
 
 export async function getStockHoldings(userId: string): Promise<StockHoldingDTO[]> {
-  const rows = await prisma.stockHolding.findMany({
-    where: { userId },
-    orderBy: [{ year: "desc" }, { month: "desc" }, { createdAt: "desc" }],
-  });
+  try {
+    const rows = await prisma.stockHolding.findMany({
+      where: { userId },
+      orderBy: [{ year: "desc" }, { month: "desc" }, { createdAt: "desc" }],
+    });
 
-  return rows.map((r) => ({
-    ...r,
-    market: r.market === "US" ? "US" : "IN",
-    createdAt: r.createdAt.toISOString(),
-  }));
+    return rows.map((r) => ({
+      ...r,
+      market: r.market === "US" ? "US" : "IN",
+      createdAt: r.createdAt.toISOString(),
+    }));
+  } catch (err) {
+    // Gracefully return empty if the StockHolding migration hasn't been run yet (Prisma P2021).
+    if ((err as { code?: string })?.code === "P2021") return [];
+    throw err;
+  }
 }
 
 export async function isStockHoldingOwnedBy(id: string, userId: string): Promise<boolean> {
