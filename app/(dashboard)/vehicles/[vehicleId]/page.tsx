@@ -33,6 +33,7 @@ import { DailyOdometerWidget } from "@/components/vehicles/DailyOdometerWidget";
 import { EveningOdometerReminder } from "@/components/vehicles/EveningOdometerReminder";
 import { CalendarReminderButton } from "@/components/vehicles/CalendarReminderButton";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import { VehicleEquityCard } from "@/components/vehicles/VehicleEquityCard";
 
 const ACTIVITY_ICON = { fuel: Fuel, maintenance: Wrench, repair: Hammer } as const;
 
@@ -204,6 +205,10 @@ export default async function VehiclePage({
       </ScrollReveal>
 
       <ScrollReveal delay={90}>
+        <VehicleEquityCard vehicleId={vehicle.id} purchasePrice={vehicle.purchasePrice} />
+      </ScrollReveal>
+
+      <ScrollReveal delay={110}>
         <OdometerChart odometerLogs={odometerLogs} />
       </ScrollReveal>
     </div>

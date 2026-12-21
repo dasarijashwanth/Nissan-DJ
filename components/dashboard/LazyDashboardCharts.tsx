@@ -16,3 +16,8 @@ export const LazySpendingDonutChart = dynamic(
   () => import("@/components/analytics/SpendingDonutChart").then((m) => m.SpendingDonutChart),
   { ssr: false, loading: ChartSkeleton }
 );
+
+export const LazyNetWorthHistoryChart = dynamic(
+  () => import("@/components/dashboard/NetWorthHistoryChart").then((m) => m.NetWorthHistoryChart),
+  { ssr: false, loading: ChartSkeleton }
+);

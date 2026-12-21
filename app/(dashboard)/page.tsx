@@ -23,11 +23,11 @@ import { getTrackingMode, categoryWhereForMode, scopeWhereForMode } from "@/lib/
 import { calcSavingsRate, getBudgetStatus, groupByCategory } from "@/lib/analyticsUtils";
 import { calcMonthVehicleCost } from "@/lib/vehicleUtils";
 import { getWeeklyStats } from "@/lib/vehicleAnalytics";
-import { monthRange, formatCurrency, formatINR, formatDate, cn, nowInAppTimezone } from "@/lib/utils";
+import { monthRange, shortMonthLabel, formatCurrency, formatINR, formatDate, cn, nowInAppTimezone } from "@/lib/utils";
 import { Card } from "@/components/ui/Card";
 import { AnimatedAmount } from "@/components/ui/AnimatedAmount";
 import { SummaryCards } from "@/components/SummaryCards";
-import { LazyMonthlyChart, LazySpendingDonutChart } from "@/components/dashboard/LazyDashboardCharts";
+import { LazyMonthlyChart, LazySpendingDonutChart, LazyNetWorthHistoryChart } from "@/components/dashboard/LazyDashboardCharts";
 import { SavingsRateMeter } from "@/components/SavingsRateMeter";
 import { BudgetStatusStrip } from "@/components/BudgetStatusStrip";
 import { ExportMenu } from "@/components/ExportMenu";
@@ -77,10 +77,11 @@ export default async function DashboardPage() {
 
   // Daily Life gets its own richer dashboard content (recent activity + spending mix) — Vehicle
   // mode's dashboard is untouched, so this only ever fetches/renders on the life-mode path.
-  const [periodTransactions, indiaTransfers, chitFunds, stockHoldings, usdRate] = isVehicleMode
-    ? [[], [], [], [], 84]
+  const [periodTransactions, allLifeTxns, indiaTransfers, chitFunds, stockHoldings, usdRate] = isVehicleMode
+    ? [[], [], [], [], [], 84]
     : await Promise.all([
         getTransactions(user.id, start, end, scopeWhere),
+        getTransactions(user.id, undefined, undefined, scopeWhere),
         getIndiaTransfers(user.id),
         getChitFunds(user.id),
         getStockHoldings(user.id),
@@ -91,6 +92,36 @@ export default async function DashboardPage() {
   const currentMonthStocks = stockHoldings.filter((h) => h.year === year && h.month === month);
   const inStockStats = summarizeStocks(currentMonthStocks.filter((h) => h.market === "IN"));
   const usStockStats = summarizeStocks(currentMonthStocks.filter((h) => h.market === "US"));
+
+  const netWorthHistory = isVehicleMode
+    ? []
+    : Array.from({ length: 6 }, (_, i) => {
+        const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (5 - i), 1));
+        const y = d.getUTCFullYear();
+        const m = d.getUTCMonth();
+        const { end: bucketEnd } = monthRange(y, m);
+        const usdNet = allLifeTxns
+          .filter((t) => new Date(t.date) < bucketEnd)
+          .reduce((s, t) => s + (t.type === "income" ? t.amount : -t.amount), 0);
+        const indiaToDate = indiaTransfers
+          .filter((t) => new Date(t.date) < bucketEnd)
+          .reduce((s, t) => s + t.amount, 0);
+        const cheetiToDate = chitFunds
+          .filter((c) => c.type === "paid" && new Date(c.date) < bucketEnd)
+          .reduce((s, c) => s + c.amount, 0);
+        const mStocks = stockHoldings.filter((h) => h.year === y && h.month === m + 1);
+        const inVal = mStocks.filter((h) => h.market === "IN").reduce((s, h) => s + h.currentValue, 0);
+        const usVal = mStocks.filter((h) => h.market === "US").reduce((s, h) => s + h.currentValue, 0);
+        const inrAssetsUsd = usdRate > 0 ? (indiaToDate + cheetiToDate) / usdRate : 0;
+        const stocksUsd = usVal + (usdRate > 0 ? inVal / usdRate : 0);
+        return {
+          month: shortMonthLabel(y, m),
+          usdNet,
+          inrAssetsUsd,
+          stocksUsd,
+          totalUsd: usdNet + inrAssetsUsd + stocksUsd,
+        };
+      });
   const recentTransactions = periodTransactions.slice(0, 5);
   const donutData = Object.entries(groupByCategory(periodTransactions.filter((t) => t.type === "expense"))).map(
     ([category, amount]) => ({ category, amount })
@@ -377,6 +408,10 @@ export default async function DashboardPage() {
               />
             </div>
           </Card>
+          </ScrollReveal>
+
+          <ScrollReveal delay={120}>
+            <LazyNetWorthHistoryChart data={netWorthHistory} />
           </ScrollReveal>
 
           <ScrollReveal delay={130}>

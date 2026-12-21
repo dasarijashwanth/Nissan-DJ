@@ -11,7 +11,7 @@ import {
   calcAvgPricePerGallonInRange,
   findLatestMaintenanceByType,
 } from "@/lib/vehicleUtils";
-import { monthRange } from "@/lib/utils";
+import { monthRange, shortMonthLabel, formatCurrency } from "@/lib/utils";
 import type { AlertType, UserPreferences } from "@/lib/types";
 
 const MAINTENANCE_DUE_DAYS = 5;
@@ -56,6 +56,32 @@ export async function GET(request: Request) {
         });
         budgetsCreated++;
       }
+    }
+
+    // Monthly Recap Notification: once on the 1st of each month, summarize last month for each user.
+    const prevDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
+    const prevRange = monthRange(prevDate.getUTCFullYear(), prevDate.getUTCMonth());
+    const prevLabel = `${shortMonthLabel(prevDate.getUTCFullYear(), prevDate.getUTCMonth())} ${prevDate.getUTCFullYear()}`;
+    const allUsers = await prisma.user.findMany({ select: { id: true } });
+    for (const u of allUsers) {
+      const txns = await prisma.transaction.findMany({
+        where: { userId: u.id, scope: "life", date: { gte: prevRange.start, lt: prevRange.end } },
+        select: { type: true, amount: true },
+      });
+      if (txns.length === 0) continue;
+      const income = txns.filter((t) => t.type === "income").reduce((s, t) => s + t.amount, 0);
+      const expense = txns.filter((t) => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+      const net = income - expense;
+      const rate = income > 0 ? Math.round((net / income) * 100) : 0;
+      const created = await createAlertIfNotDuplicate(
+        u.id,
+        "recurring_due" satisfies AlertType,
+        `Monthly recap: ${prevLabel}`,
+        `Income ${formatCurrency(income)} · Spent ${formatCurrency(expense)} · Net ${formatCurrency(net)} (${rate}% saved)`,
+        "/analytics?period=last",
+        25
+      );
+      if (created) alertsCreated++;
     }
   }
 
