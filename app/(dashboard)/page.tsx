@@ -49,15 +49,16 @@ export default async function DashboardPage() {
   const categoryWhere = categoryWhereForMode(trackingMode);
   const isVehicleMode = trackingMode === "vehicle";
 
-  const [summary, monthsOfHistory, vehicle, budgets, dueTodayCount, preferences] = await Promise.all([
+  const [summary, monthsOfHistory, chartData, vehicle, budgets, dueTodayCount, preferences] = await Promise.all([
     getSummary(user.id, start, end, scopeWhere),
     getMonthsOfHistory(user.id, 6, scopeWhere),
+    getMonthlyChartData(user.id, 6, scopeWhere),
     getPrimaryVehicle(user.id),
     getBudgetsWithSpending(user.id, month, year, categoryWhere),
     getDueTodayCount(user.id, categoryWhere),
     getUserPreferences(user.id),
   ]);
-  const chartData = await getMonthlyChartData(user.id, monthsOfHistory, scopeWhere);
+  const trimmedChartData = chartData.slice(-monthsOfHistory);
 
   const [fuelLogs, maintenanceLogs, repairLogs, insurancePolicies, odometerLogs] =
     vehicle && isVehicleMode
@@ -77,16 +78,21 @@ export default async function DashboardPage() {
 
   // Daily Life gets its own richer dashboard content (recent activity + spending mix) — Vehicle
   // mode's dashboard is untouched, so this only ever fetches/renders on the life-mode path.
-  const [periodTransactions, allLifeTxns, indiaTransfers, chitFunds, stockHoldings, usdRate] = isVehicleMode
-    ? [[], [], [], [], [], 84]
+  const [allLifeTxns, indiaTransfers, chitFunds, stockHoldings, usdRate] = isVehicleMode
+    ? [[], [], [], [], 84]
     : await Promise.all([
-        getTransactions(user.id, start, end, scopeWhere),
         getTransactions(user.id, undefined, undefined, scopeWhere),
         getIndiaTransfers(user.id),
         getChitFunds(user.id),
         getStockHoldings(user.id),
         getUsdToInrRate(),
       ]);
+  const periodTransactions = isVehicleMode
+    ? []
+    : allLifeTxns.filter((t) => {
+        const d = new Date(t.date);
+        return d >= start && d < end;
+      });
   const totalIndiaInr = indiaTransfers.reduce((sum, t) => sum + t.amount, 0);
   const totalCheetiInr = chitFunds.filter((c) => c.type === "paid").reduce((sum, c) => sum + c.amount, 0);
   const currentMonthStocks = stockHoldings.filter((h) => h.year === year && h.month === month);
@@ -209,7 +215,7 @@ export default async function DashboardPage() {
       </ScrollReveal>
 
       <ScrollReveal delay={90}>
-        <LazyMonthlyChart data={chartData} months={monthsOfHistory} />
+        <LazyMonthlyChart data={trimmedChartData} months={monthsOfHistory} />
       </ScrollReveal>
 
       {!isVehicleMode && (

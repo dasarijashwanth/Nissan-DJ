@@ -7,6 +7,7 @@ export async function getUsdToInrRate(): Promise<number> {
   try {
     const res = await fetch("https://open.er-api.com/v6/latest/USD", {
       next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(2500),
     });
     if (!res.ok) return FALLBACK_USD_TO_INR;
 

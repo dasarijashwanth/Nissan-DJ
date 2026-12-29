@@ -22,11 +22,13 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     data: { user },
   } = await supabase.auth.getUser();
 
-  const vehicle = user ? await getPrimaryVehicle(user.id) : null;
+  const [vehicle, unreadAlertCount, isAdmin, trackingMode] = await Promise.all([
+    user ? getPrimaryVehicle(user.id) : Promise.resolve(null),
+    user ? getUnreadCount(user.id) : Promise.resolve(0),
+    user ? isUserAdmin(user.id) : Promise.resolve(false),
+    getTrackingMode(),
+  ]);
   const currentOdometer = vehicle ? await getCurrentOdometer(vehicle.id) : 0;
-  const unreadAlertCount = user ? await getUnreadCount(user.id) : 0;
-  const isAdmin = user ? await isUserAdmin(user.id) : false;
-  const trackingMode = await getTrackingMode();
 
   return (
     <VehicleProvider>

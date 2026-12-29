@@ -12,7 +12,7 @@ export function ScrollReveal({
   children,
   className,
   delay = 0,
-  replay = true,
+  replay = false,
 }: {
   children: ReactNode;
   className?: string;
