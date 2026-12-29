@@ -111,7 +111,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/analyt
     return d >= start && d < end;
   };
 
-  const periodTransactions = transactions.filter((t) => inPeriod(t.date));
+  const periodTransactions = selectedPeriod === "all" ? transactions : transactions.filter((t) => inPeriod(t.date));
   const periodIncome = periodTransactions.filter((t) => t.type === "income").reduce((s, t) => s + t.amount, 0);
   const periodExpenses = periodTransactions.filter((t) => t.type === "expense").reduce((s, t) => s + t.amount, 0);
   const netSavings = periodIncome - periodExpenses;
