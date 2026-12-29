@@ -70,11 +70,12 @@ function FireworksCanvas({ burstKey }: { burstKey: number }) {
     if (!canvas) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
+    const MAX_PARTICLES = 180;
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = window.innerWidth * dpr;
       canvas.height = window.innerHeight * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -85,73 +86,76 @@ function FireworksCanvas({ burstKey }: { burstKey: number }) {
     const particles: Particle[] = [];
     const rockets: Rocket[] = [];
 
+    const pushParticle = (p: Particle) => {
+      if (particles.length >= MAX_PARTICLES) particles.shift();
+      particles.push(p);
+    };
+
     const spawnCannon = (originX: number, originY: number, dirX: number, count: number) => {
       for (let i = 0; i < count; i++) {
-        const angle = -Math.PI / 2 + dirX * (0.25 + Math.random() * 0.6) + (Math.random() - 0.5) * 0.4;
-        const speed = 9 + Math.random() * 12;
-        particles.push({
+        const angle = -Math.PI / 2 + dirX * (0.25 + Math.random() * 0.55) + (Math.random() - 0.5) * 0.35;
+        const speed = 9 + Math.random() * 11;
+        pushParticle({
           x: originX,
           y: originY,
           prevX: originX,
           prevY: originY,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          size: 5 + Math.random() * 6,
+          size: 5 + Math.random() * 5,
           color: COLORS[Math.floor(Math.random() * COLORS.length)],
           rotation: Math.random() * Math.PI * 2,
-          vr: (Math.random() - 0.5) * 0.28,
+          vr: (Math.random() - 0.5) * 0.25,
           alpha: 1,
           life: 0,
-          maxLife: 140 + Math.random() * 90,
-          gravity: 0.19,
+          maxLife: 100 + Math.random() * 55,
+          gravity: 0.22,
           drag: 0.985,
-          shape: i % 5 === 0 ? "circle" : i % 3 === 0 ? "ribbon" : "rect",
+          shape: i % 4 === 0 ? "circle" : i % 3 === 0 ? "ribbon" : "rect",
         });
       }
     };
 
-    const spawnFirecrackerBurst = (cx: number, cy: number, color: string, count = 64) => {
-      // Bright outer ring of glowing spark streaks
+    const spawnFirecrackerBurst = (cx: number, cy: number, color: string, count = 34) => {
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
-        const speed = 2.8 + Math.random() * 7.8;
-        particles.push({
+        const speed = 2.6 + Math.random() * 6.8;
+        pushParticle({
           x: cx,
           y: cy,
           prevX: cx,
           prevY: cy,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          size: 2.2 + Math.random() * 2.5,
+          size: 2.2 + Math.random() * 1.8,
           color: i % 4 === 0 ? "#ffffff" : i % 3 === 0 ? COLORS[Math.floor(Math.random() * COLORS.length)] : color,
           rotation: 0,
           vr: 0,
           alpha: 1,
           life: 0,
-          maxLife: 55 + Math.random() * 45,
-          gravity: 0.08,
+          maxLife: 42 + Math.random() * 26,
+          gravity: 0.09,
           drag: 0.96,
           shape: "spark",
         });
       }
-      // Inner glittering crackle core
-      for (let i = 0; i < 20; i++) {
+      for (let i = 0; i < 8; i++) {
         const angle = Math.random() * Math.PI * 2;
-        const speed = 0.8 + Math.random() * 3.2;
-        particles.push({
+        const speed = 0.8 + Math.random() * 2.5;
+        pushParticle({
           x: cx,
           y: cy,
           prevX: cx,
           prevY: cy,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          size: 2 + Math.random() * 3,
+          size: 2.5 + Math.random() * 2,
           color: "#fef08a",
           rotation: Math.random() * Math.PI,
-          vr: 0.15,
+          vr: 0.14,
           alpha: 1,
           life: 0,
-          maxLife: 40 + Math.random() * 30,
+          maxLife: 34 + Math.random() * 20,
           gravity: 0.04,
           drag: 0.95,
           shape: "twinkle",
@@ -165,20 +169,20 @@ function FireworksCanvas({ burstKey }: { burstKey: number }) {
       for (let i = 0; i < count; i++) {
         const x = Math.random() * w;
         const y = Math.random() * h;
-        particles.push({
+        pushParticle({
           x,
           y,
           prevX: x,
           prevY: y,
-          vx: (Math.random() - 0.5) * 0.7,
-          vy: -0.4 - Math.random() * 1.1,
-          size: 2 + Math.random() * 3.5,
+          vx: (Math.random() - 0.5) * 0.5,
+          vy: -0.4 - Math.random() * 0.9,
+          size: 2.5 + Math.random() * 2.5,
           color: i % 2 === 0 ? "#fde047" : COLORS[Math.floor(Math.random() * COLORS.length)],
           rotation: Math.random() * Math.PI,
-          vr: (Math.random() - 0.5) * 0.15,
+          vr: (Math.random() - 0.5) * 0.12,
           alpha: 1,
           life: 0,
-          maxLife: 80 + Math.random() * 80,
+          maxLife: 65 + Math.random() * 45,
           gravity: 0,
           drag: 0.995,
           shape: "twinkle",
@@ -190,11 +194,11 @@ function FireworksCanvas({ burstKey }: { burstKey: number }) {
       const w = window.innerWidth;
       const h = window.innerHeight;
       rockets.push({
-        x: w * (0.08 + Math.random() * 0.84),
-        y: h + 10,
-        vx: (Math.random() - 0.5) * 2.2,
-        vy: -(11 + Math.random() * 5.5),
-        targetY: h * (0.12 + Math.random() * 0.42),
+        x: w * (0.12 + Math.random() * 0.76),
+        y: h + 8,
+        vx: (Math.random() - 0.5) * 1.8,
+        vy: -(11 + Math.random() * 4.5),
+        targetY: h * (0.14 + Math.random() * 0.36),
         color: COLORS[Math.floor(Math.random() * COLORS.length)],
         exploded: false,
       });
@@ -203,77 +207,54 @@ function FireworksCanvas({ burstKey }: { burstKey: number }) {
     const w = window.innerWidth;
     const h = window.innerHeight;
 
-    // Opening twin side cannons + full-page sparkles + initial rocket salvo
-    spawnCannon(20, h * 0.88, 1, 75);
-    spawnCannon(w - 20, h * 0.88, -1, 75);
-    spawnPageSparkles(60);
-    launchRocket();
+    // Fast, crisp opening show
+    spawnCannon(20, h * 0.88, 1, 32);
+    spawnCannon(w - 20, h * 0.88, -1, 32);
+    spawnPageSparkles(22);
     launchRocket();
     launchRocket();
 
+    let timersDone = false;
     const timers: ReturnType<typeof setTimeout>[] = [
       setTimeout(() => { launchRocket(); launchRocket(); }, 450),
-      setTimeout(() => { spawnPageSparkles(45); launchRocket(); launchRocket(); launchRocket(); }, 1050),
-      setTimeout(() => { launchRocket(); launchRocket(); }, 1750),
+      setTimeout(() => { spawnPageSparkles(18); launchRocket(); }, 1100),
       setTimeout(() => {
-        spawnCannon(w * 0.15, h * 0.92, 0.65, 50);
-        spawnCannon(w * 0.85, h * 0.92, -0.65, 50);
+        spawnCannon(w * 0.18, h * 0.92, 0.6, 24);
+        spawnCannon(w * 0.82, h * 0.92, -0.6, 24);
         launchRocket();
         launchRocket();
-      }, 2400),
-      setTimeout(() => { spawnPageSparkles(50); launchRocket(); launchRocket(); launchRocket(); }, 3200),
-      setTimeout(() => { launchRocket(); launchRocket(); }, 4100),
-      setTimeout(() => { spawnPageSparkles(40); launchRocket(); launchRocket(); }, 5000),
-      setTimeout(() => { launchRocket(); launchRocket(); launchRocket(); }, 6000),
+      }, 1750),
+      setTimeout(() => { timersDone = true; }, 2200),
     ];
 
     let rafId = 0;
     const tick = () => {
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
-      // Update & draw rising firecracker rockets
       for (let i = rockets.length - 1; i >= 0; i--) {
         const r = rockets[i];
         r.x += r.vx;
         r.y += r.vy;
-        r.vy += 0.14;
+        r.vy += 0.16;
 
-        // Rising spark tail
-        particles.push({
-          x: r.x + (Math.random() - 0.5) * 3,
-          y: r.y,
-          prevX: r.x,
-          prevY: r.y + 4,
-          vx: (Math.random() - 0.5) * 0.8,
-          vy: 1.5 + Math.random() * 1.5,
-          size: 2.2,
-          color: "#fde68a",
-          rotation: 0,
-          vr: 0,
-          alpha: 0.9,
-          life: 0,
-          maxLife: 18,
-          gravity: 0.05,
-          drag: 0.94,
-          shape: "spark",
-        });
-
-        ctx.save();
-        ctx.fillStyle = "#ffffff";
-        ctx.shadowColor = r.color;
-        ctx.shadowBlur = 14;
+        // Fast halo without CPU shadowBlur
+        ctx.fillStyle = r.color;
+        ctx.globalAlpha = 0.35;
         ctx.beginPath();
-        ctx.arc(r.x, r.y, 3, 0, Math.PI * 2);
+        ctx.arc(r.x, r.y, 6, 0, Math.PI * 2);
         ctx.fill();
-        ctx.restore();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
 
         if (r.y <= r.targetY || r.vy >= -0.5) {
-          spawnFirecrackerBurst(r.x, r.y, r.color, 64);
+          spawnFirecrackerBurst(r.x, r.y, r.color, 34);
           rockets.splice(i, 1);
         }
       }
 
-      // Draw particles (additive glow for sparks & twinkles)
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.life++;
@@ -286,36 +267,28 @@ function FireworksCanvas({ burstKey }: { burstKey: number }) {
         p.rotation += p.vr;
         p.alpha = Math.max(0, 1 - p.life / p.maxLife);
 
-        if (p.life >= p.maxLife || p.y > window.innerHeight + 50) {
+        if (p.life >= p.maxLife || p.y > window.innerHeight + 40) {
           particles.splice(i, 1);
           continue;
         }
 
-        ctx.save();
         ctx.globalAlpha = p.alpha;
-        ctx.fillStyle = p.color;
-        ctx.strokeStyle = p.color;
-
         if (p.shape === "spark") {
-          ctx.globalCompositeOperation = "lighter";
+          ctx.strokeStyle = p.color;
           ctx.lineWidth = p.size;
           ctx.lineCap = "round";
-          ctx.shadowColor = p.color;
-          ctx.shadowBlur = 10;
           ctx.beginPath();
           ctx.moveTo(p.prevX, p.prevY);
           ctx.lineTo(p.x, p.y);
           ctx.stroke();
         } else if (p.shape === "twinkle") {
-          ctx.globalCompositeOperation = "lighter";
           const twinkle = 0.45 + 0.55 * Math.sin(p.life * 0.45);
           ctx.globalAlpha = p.alpha * twinkle;
+          ctx.fillStyle = p.color;
+          ctx.save();
           ctx.translate(p.x, p.y);
           ctx.rotate(p.rotation);
-          ctx.shadowColor = p.color;
-          ctx.shadowBlur = 12;
           const s = p.size;
-          // 4-point star sparkle
           ctx.beginPath();
           ctx.moveTo(0, -s * 1.4);
           ctx.lineTo(s * 0.35, -s * 0.35);
@@ -327,28 +300,39 @@ function FireworksCanvas({ burstKey }: { burstKey: number }) {
           ctx.lineTo(-s * 0.35, -s * 0.35);
           ctx.closePath();
           ctx.fill();
+          ctx.restore();
         } else if (p.shape === "circle") {
-          ctx.translate(p.x, p.y);
+          ctx.fillStyle = p.color;
           ctx.beginPath();
-          ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, p.size / 2, 0, Math.PI * 2);
           ctx.fill();
-        } else if (p.shape === "ribbon") {
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.rotation);
-          ctx.fillRect(-p.size, -p.size / 4, p.size * 2, p.size / 2);
         } else {
+          ctx.save();
           ctx.translate(p.x, p.y);
           ctx.rotate(p.rotation);
-          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+          ctx.fillStyle = p.color;
+          if (p.shape === "ribbon") {
+            ctx.fillRect(-p.size, -p.size / 4, p.size * 2, p.size / 2);
+          } else {
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+          }
+          ctx.restore();
         }
-        ctx.restore();
       }
+      ctx.globalAlpha = 1;
 
-      rafId = requestAnimationFrame(tick);
+      if (!timersDone || particles.length > 0 || rockets.length > 0) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      }
     };
 
     rafId = requestAnimationFrame(tick);
-    const stopTimer = setTimeout(() => cancelAnimationFrame(rafId), 10500);
+    const stopTimer = setTimeout(() => {
+      cancelAnimationFrame(rafId);
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }, 5200);
 
     return () => {
       cancelAnimationFrame(rafId);
