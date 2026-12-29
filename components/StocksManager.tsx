@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Copy, Plus, Trash2, Pencil, Check, X } from "lucide-react";
+import { Copy, Plus, Trash2, Pencil, Check, X, RefreshCw } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -54,11 +54,53 @@ export function StocksManager({
   const [market, setMarket] = useState<StockMarket>("IN");
   const [copying, setCopying] = useState(false);
   const [name, setName] = useState("");
+  const [ticker, setTicker] = useState("");
+  const [qty, setQty] = useState("");
   const [invested, setInvested] = useState("");
   const [currentValue, setCurrentValue] = useState("");
   const [notes, setNotes] = useState("");
+  const [quoting, setQuoting] = useState(false);
+  const [quoteMsg, setQuoteMsg] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+
+  async function handleFetchQuote() {
+    const sym = ticker.trim().toUpperCase();
+    if (!sym) {
+      setError("Enter a ticker symbol first (e.g. AAPL or TCS).");
+      return;
+    }
+    setError("");
+    setQuoteMsg("");
+    setQuoting(true);
+    try {
+      const res = await fetch(`/api/stocks/quote?symbol=${encodeURIComponent(sym)}&market=${market}`);
+      const data = (await res.json().catch(() => ({}))) as {
+        symbol?: string;
+        price?: number;
+        changePct?: number | null;
+        error?: string;
+      };
+      if (!res.ok || typeof data.price !== "number") {
+        setError(data.error ?? "Could not fetch live quote.");
+        return;
+      }
+      const shareCount = Number(qty) > 0 ? Number(qty) : 1;
+      setCurrentValue((data.price * shareCount).toFixed(2));
+      if (!name.trim()) setName(data.symbol ?? sym);
+      const pctStr =
+        typeof data.changePct === "number"
+          ? ` (${data.changePct >= 0 ? "+" : ""}${data.changePct.toFixed(2)}% today)`
+          : "";
+      setQuoteMsg(
+        `${data.symbol ?? sym}: ${formatMarketMoney(data.price, market)}${pctStr}${
+          shareCount > 1 ? ` × ${shareCount} shares` : ""
+        }`
+      );
+    } finally {
+      setQuoting(false);
+    }
+  }
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
@@ -260,9 +302,33 @@ export function StocksManager({
 
       <ScrollReveal>
         <Card className="p-5">
-        <p className="mb-3 text-sm font-medium text-text-secondary">
-          Add {market === "IN" ? "India" : "USA"} Stock Entry
-        </p>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm font-medium text-text-secondary">
+            Add {market === "IN" ? "India" : "USA"} Stock Entry
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              value={ticker}
+              onChange={(e) => setTicker(e.target.value.toUpperCase())}
+              placeholder={market === "IN" ? "Ticker (TCS)" : "Ticker (AAPL)"}
+              className="h-8 w-28 rounded-md border border-black/[0.1] bg-surface-page px-2 text-xs text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none"
+            />
+            <input
+              type="number"
+              min="0"
+              step="any"
+              value={qty}
+              onChange={(e) => setQty(e.target.value)}
+              placeholder="Shares"
+              className="h-8 w-20 rounded-md border border-black/[0.1] bg-surface-page px-2 text-xs text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none"
+            />
+            <Button type="button" variant="outline" size="sm" onClick={handleFetchQuote} loading={quoting}>
+              <RefreshCw className="size-3.5" />
+              Live Price
+            </Button>
+          </div>
+        </div>
+        {quoteMsg && <p className="mb-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">{quoteMsg}</p>}
         <form onSubmit={handleAdd} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <Input
             label="Stock Name"

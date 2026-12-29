@@ -7,6 +7,7 @@ import { Input, Select, Textarea } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { CATEGORIES, type Category, type Transaction } from "@/lib/types";
+import { loadAutoRules, matchAutoRule, saveCustomAutoRule, type AutoRule } from "@/lib/autoRules";
 import { toDateInputValue, toStoredDateInputValue, cn } from "@/lib/utils";
 import {
   validateTransactionInput,
@@ -64,9 +65,26 @@ export function TransactionForm({ open, onClose, transaction }: TransactionFormP
   const [errors, setErrors] = useState<TransactionFieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [rules, setRules] = useState<AutoRule[]>(() => loadAutoRules());
+  const [matchedRule, setMatchedRule] = useState<AutoRule | null>(null);
+  const [saveAsRule, setSaveAsRule] = useState(false);
 
   function set<K extends keyof TransactionFormValues>(key: K, value: TransactionFormValues[K]) {
     setValues((prev) => ({ ...prev, [key]: value }));
+    if (key === "title" && !isEdit) {
+      const hit = matchAutoRule(value, rules);
+      setMatchedRule(hit);
+      if (hit) {
+        setScope(hit.scope);
+        setCustomCategory(!CATEGORIES.includes(hit.category as Category));
+        setValues((prev) => ({
+          ...prev,
+          title: value,
+          category: hit.category,
+          ...(hit.type ? { type: hit.type } : {}),
+        }));
+      }
+    }
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -94,6 +112,17 @@ export function TransactionForm({ open, onClose, transaction }: TransactionFormP
         if (data?.errors) setErrors(data.errors);
         setFormError(data?.error ?? "Something went wrong. Please try again.");
         return;
+      }
+
+      if (saveAsRule && values.title.trim().length >= 2 && values.category.trim()) {
+        setRules(
+          saveCustomAutoRule({
+            keyword: values.title.trim(),
+            category: values.category.trim(),
+            scope,
+            type: values.type === "income" ? "income" : "expense",
+          })
+        );
       }
 
       router.refresh();
@@ -164,6 +193,12 @@ export function TransactionForm({ open, onClose, transaction }: TransactionFormP
           onChange={(e) => set("title", e.target.value)}
           error={errors.title}
         />
+        {matchedRule && !isEdit && (
+          <p className="-mt-2 text-xs text-emerald-700 dark:text-emerald-400">
+            Auto-matched rule: <span className="font-medium">{matchedRule.keyword}</span> →{" "}
+            {matchedRule.category} ({matchedRule.scope === "vehicle" ? "Car" : "Daily Life"})
+          </p>
+        )}
 
         <Input
           label="Amount"
@@ -234,6 +269,18 @@ export function TransactionForm({ open, onClose, transaction }: TransactionFormP
           value={values.notes}
           onChange={(e) => set("notes", e.target.value)}
         />
+
+        {!isEdit && (
+          <label className="flex cursor-pointer items-center gap-2 text-xs text-text-muted">
+            <input
+              type="checkbox"
+              checked={saveAsRule}
+              onChange={(e) => setSaveAsRule(e.target.checked)}
+              className="rounded border-black/20"
+            />
+            Remember this title as an auto-categorization rule
+          </label>
+        )}
 
         {formError && <p className="text-sm text-red-600 dark:text-red-400">{formError}</p>}
 
