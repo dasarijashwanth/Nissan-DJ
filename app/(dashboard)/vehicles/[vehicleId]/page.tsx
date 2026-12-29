@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
-import { Fuel, Wrench, Hammer, Shield, MapPin, AlertTriangle, Inbox } from "lucide-react";
+import { Fuel, Wrench, Hammer, Shield, MapPin, AlertTriangle, Inbox, BarChart3 } from "lucide-react";
 import { getAuthUser } from "@/lib/supabase";
 import {
   getVehicleById,
@@ -105,6 +105,7 @@ export default async function VehiclePage({
           { href: `/vehicles/${vehicle.id}/repairs`, label: "Repairs", icon: Hammer },
           { href: `/vehicles/${vehicle.id}/insurance`, label: "Insurance", icon: Shield },
           { href: `/vehicles/${vehicle.id}/mileage`, label: "Mileage", icon: MapPin },
+          { href: `/vehicles/${vehicle.id}/insights`, label: "Insights", icon: BarChart3 },
         ].map((tab) => (
           <Link
             key={tab.href}

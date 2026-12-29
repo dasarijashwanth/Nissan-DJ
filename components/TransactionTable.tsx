@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpDown, Pencil, Trash2, Receipt, Plus } from "lucide-react";
+import { ArrowUpDown, Pencil, Trash2, Receipt, Plus, AlertTriangle } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -42,6 +42,31 @@ export function TransactionTable({ transactions }: { transactions: Transaction[]
         return sortDir === "asc" ? cmp : -cmp;
       });
   }, [transactions, search, typeFilter, categoryFilter, sortKey, sortDir]);
+
+  // #22 Duplicate Transaction Detector: same title + amount + type within 48 hours.
+  const duplicates = useMemo(() => {
+    const sorted = [...transactions].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    const dupIds = new Set<string>();
+    const pairs: Array<{ keep: Transaction; dup: Transaction }> = [];
+    for (let i = 0; i < sorted.length; i++) {
+      for (let j = i + 1; j < sorted.length; j++) {
+        const a = sorted[i];
+        const b = sorted[j];
+        const diffMs = new Date(b.date).getTime() - new Date(a.date).getTime();
+        if (diffMs > 48 * 3600 * 1000) break;
+        if (
+          a.type === b.type &&
+          Math.abs(a.amount - b.amount) < 0.005 &&
+          a.title.trim().toLowerCase() === b.title.trim().toLowerCase() &&
+          !dupIds.has(b.id)
+        ) {
+          dupIds.add(b.id);
+          pairs.push({ keep: a, dup: b });
+        }
+      }
+    }
+    return { dupIds, pairs };
+  }, [transactions]);
 
   function toggleSort(key: SortKey) {
     if (sortKey === key) {
@@ -144,6 +169,38 @@ export function TransactionTable({ transactions }: { transactions: Transaction[]
         </Button>
       </div>
 
+      {duplicates.pairs.length > 0 && (
+        <Card className="border-amber-500/35 bg-amber-500/10 p-4">
+          <div className="mb-2 flex items-center gap-2 text-sm font-medium text-amber-800 dark:text-amber-300">
+            <AlertTriangle className="size-4 shrink-0" />
+            {duplicates.pairs.length} possible duplicate transaction{duplicates.pairs.length > 1 ? "s" : ""} detected
+          </div>
+          <ul className="space-y-1.5">
+            {duplicates.pairs.map(({ dup }) => (
+              <li
+                key={dup.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-500/20 bg-surface-card/70 px-3 py-1.5 text-xs"
+              >
+                <span className="text-text-secondary">
+                  <span className="font-medium text-text-primary">{dup.title}</span> ·{" "}
+                  <span className="tabular-nums font-medium">{formatCurrency(dup.amount)}</span> on{" "}
+                  {formatDate(dup.date)}
+                </span>
+                <button
+                  type="button"
+                  disabled={deletingId === dup.id}
+                  onClick={() => handleDelete(dup.id)}
+                  className="inline-flex items-center gap-1 rounded px-2 py-0.5 font-medium text-red-600 hover:bg-red-500/10 dark:text-red-400"
+                >
+                  <Trash2 className="size-3" />
+                  Delete duplicate
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
       <Card className="overflow-hidden p-0">
         {filtered.length === 0 ? (
           <div className="py-16 text-center text-sm text-text-muted">
@@ -168,7 +225,16 @@ export function TransactionTable({ transactions }: { transactions: Transaction[]
                     onDelete={() => handleDelete(t.id)}
                     className="border-b border-black/[0.08] last:border-0 hover:bg-black/[0.04]"
                   >
-                    <td className="px-4 py-3 font-medium text-text-primary">{t.title}</td>
+                    <td className="px-4 py-3 font-medium text-text-primary">
+                      <span className="inline-flex items-center gap-2">
+                        {t.title}
+                        {duplicates.dupIds.has(t.id) && (
+                          <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300">
+                            Duplicate?
+                          </span>
+                        )}
+                      </span>
+                    </td>
                     <td className="px-4 py-3">
                       <Badge color="slate">{t.category}</Badge>
                     </td>
