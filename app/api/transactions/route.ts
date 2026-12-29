@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const body = (await request.json()) as Partial<TransactionFormValues>;
+  const body = (await request.json()) as Partial<TransactionFormValues> & { scope?: string };
   const values: TransactionFormValues = {
     title: body.title ?? "",
     amount: body.amount ?? "",
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ errors }, { status: 400 });
   }
 
-  const scope = await getTrackingMode();
+  const scope = body.scope === "vehicle" || body.scope === "life" ? body.scope : await getTrackingMode();
 
   const transaction = await prisma.transaction.create({
     data: {

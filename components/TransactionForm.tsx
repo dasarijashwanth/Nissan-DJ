@@ -52,6 +52,12 @@ export function TransactionForm({ open, onClose, transaction }: TransactionFormP
   const [values, setValues] = useState<TransactionFormValues>(() =>
     transaction ? valuesFromTransaction(transaction) : emptyValues()
   );
+  const [scope, setScope] = useState<"life" | "vehicle">(() => {
+    const existingScope = (transaction as { scope?: string } | null | undefined)?.scope;
+    if (existingScope === "vehicle" || existingScope === "life") return existingScope;
+    if (typeof document !== "undefined" && document.cookie.includes("trackingMode=vehicle")) return "vehicle";
+    return "life";
+  });
   const [customCategory, setCustomCategory] = useState(
     () => !!transaction && !CATEGORIES.includes(transaction.category as Category)
   );
@@ -80,7 +86,7 @@ export function TransactionForm({ open, onClose, transaction }: TransactionFormP
       const res = await fetch(url, {
         method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify({ ...values, scope }),
       });
 
       if (!res.ok) {
@@ -123,6 +129,34 @@ export function TransactionForm({ open, onClose, transaction }: TransactionFormP
           ))}
         </div>
         {errors.type && <p className="-mt-2 text-sm text-red-600 dark:text-red-400">{errors.type}</p>}
+
+        <div>
+          <p className="mb-1.5 text-xs font-medium text-text-secondary">Bucket</p>
+          <div className="flex gap-2">
+            {(
+              [
+                { key: "life", label: "Daily Life" },
+                { key: "vehicle", label: "Car" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.key}
+                type="button"
+                onClick={() => setScope(opt.key)}
+                className={cn(
+                  "flex-1 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
+                  scope === opt.key
+                    ? opt.key === "vehicle"
+                      ? "border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300"
+                      : "border-indigo-500 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300"
+                    : "border-black/[0.08] text-text-muted hover:bg-black/[0.04]"
+                )}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
 
         <Input
           label="Title"

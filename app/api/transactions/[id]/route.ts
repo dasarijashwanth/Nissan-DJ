@@ -15,7 +15,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  const body = (await request.json()) as Partial<TransactionFormValues>;
+  const body = (await request.json()) as Partial<TransactionFormValues> & { scope?: string };
   const values: TransactionFormValues = {
     title: body.title ?? "",
     amount: body.amount ?? "",
@@ -30,6 +30,8 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     return NextResponse.json({ errors }, { status: 400 });
   }
 
+  const scopeUpdate = body.scope === "vehicle" || body.scope === "life" ? { scope: body.scope } : {};
+
   const transaction = await prisma.transaction.update({
     where: { id },
     data: {
@@ -37,6 +39,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       amount,
       type: values.type,
       category: values.category,
+      ...scopeUpdate,
       date: new Date(values.date),
       notes: values.notes.trim() || null,
     },

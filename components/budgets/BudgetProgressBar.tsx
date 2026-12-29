@@ -12,7 +12,7 @@ export function BudgetProgressBar({ spent, budget }: { spent: number; budget: nu
   const pct = budget > 0 ? (spent / budget) * 100 : 0;
 
   return (
-    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+    <div className="h-2 w-full overflow-hidden rounded-full bg-black/[0.08] dark:bg-white/[0.1]">
       <div
         className={cn("h-full rounded-full transition-all", getProgressColor(spent, budget))}
         style={{ width: `${Math.min(pct, 100)}%` }}

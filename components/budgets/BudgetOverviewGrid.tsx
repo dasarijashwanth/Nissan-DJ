@@ -65,7 +65,7 @@ export function BudgetOverviewGrid({
     return (
       <>
         <Card className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-          <div className="flex size-12 items-center justify-center rounded-full bg-slate-100">
+          <div className="flex size-12 items-center justify-center rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
             <Target className="size-6 text-text-muted" />
           </div>
           <p className="text-sm font-medium text-text-secondary">No budgets set for this month</p>

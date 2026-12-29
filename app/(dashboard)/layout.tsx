@@ -15,6 +15,7 @@ import { PageBackground } from "@/components/backgrounds/PageBackground";
 import { VehicleProvider } from "@/contexts/VehicleContext";
 import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
 import { GlobalSearch } from "@/components/ui/GlobalSearch";
+import { PrivacyToggle } from "@/components/ui/PrivacyToggle";
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const supabase = await createClient();
@@ -46,6 +47,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           <div className="sticky top-0 z-20 flex h-14 items-center justify-end gap-2 border-b border-black/[0.06] bg-surface-card/85 px-4 backdrop-blur-md transition-colors sm:px-6 lg:px-8">
             <GlobalSearch />
             <TrackingModeToggle mode={trackingMode} />
+            <PrivacyToggle />
             <ThemeToggle />
             <AlertBell />
           </div>

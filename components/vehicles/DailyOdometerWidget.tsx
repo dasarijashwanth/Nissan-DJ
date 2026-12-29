@@ -109,11 +109,11 @@ export function DailyOdometerWidget({
         <p className="text-text-secondary">
           Today: <span className="font-semibold text-text-primary">{formatMiles(stats.todayMiles)}</span>
         </p>
-        <span className="text-slate-200">|</span>
+        <span className="text-black/15 dark:text-white/20">|</span>
         <p className="text-text-secondary">
           This week: <span className="font-semibold text-text-primary">{formatMiles(stats.weekMiles)}</span>
         </p>
-        <span className="text-slate-200">|</span>
+        <span className="text-black/15 dark:text-white/20">|</span>
         <p className="text-text-secondary">
           Month: <span className="font-semibold text-text-primary">{formatMiles(stats.monthMiles)}</span>
         </p>

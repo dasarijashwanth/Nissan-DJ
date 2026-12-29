@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Trash2, Pencil, Check, X } from "lucide-react";
+import { Copy, Plus, Trash2, Pencil, Check, X } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { AnimatedAmount } from "@/components/ui/AnimatedAmount";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import { StocksTrendChart, type StockTrendPoint } from "@/components/StocksTrendChart";
 import { cn, formatCurrency, formatINR } from "@/lib/utils";
 import type { StockHoldingDTO, StockMarket } from "@/lib/stockQueries";
 
@@ -36,17 +37,22 @@ function ProfitText({ value, pct, market }: { value: number; pct: number; market
 
 export function StocksManager({
   holdings,
+  previousHoldings = [],
+  trends,
   month,
   year,
   usdRate,
 }: {
   holdings: StockHoldingDTO[];
+  previousHoldings?: { market: StockMarket; name: string; invested: number; currentValue: number; notes: string | null }[];
+  trends?: Record<StockMarket, StockTrendPoint[]>;
   month: number;
   year: number;
   usdRate: number;
 }) {
   const router = useRouter();
   const [market, setMarket] = useState<StockMarket>("IN");
+  const [copying, setCopying] = useState(false);
   const [name, setName] = useState("");
   const [invested, setInvested] = useState("");
   const [currentValue, setCurrentValue] = useState("");
@@ -62,6 +68,34 @@ export function StocksManager({
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const visible = holdings.filter((h) => h.market === market);
+  const copyable = previousHoldings.filter((h) => h.market === market);
+
+  async function handleCopyPrevious() {
+    if (copyable.length === 0) return;
+    setCopying(true);
+    try {
+      await Promise.all(
+        copyable.map((h) =>
+          fetch("/api/stocks", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              market: h.market,
+              name: h.name,
+              invested: h.invested,
+              currentValue: h.currentValue,
+              month,
+              year,
+              notes: h.notes,
+            }),
+          })
+        )
+      );
+      router.refresh();
+    } finally {
+      setCopying(false);
+    }
+  }
   const sum = (rows: StockHoldingDTO[]) => {
     const inv = rows.reduce((s, r) => s + r.invested, 0);
     const live = rows.reduce((s, r) => s + r.currentValue, 0);
@@ -152,31 +186,39 @@ export function StocksManager({
 
   return (
     <div className="space-y-6">
-      <div className="inline-flex rounded-lg border border-black/[0.08] bg-surface-card p-1">
-        {(
-          [
-            { key: "IN", label: "India Stocks (INR)" },
-            { key: "US", label: "USA Stocks (USD)" },
-          ] as const
-        ).map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            onClick={() => {
-              setMarket(tab.key);
-              setEditingId(null);
-              setError("");
-            }}
-            className={cn(
-              "rounded-md px-4 py-1.5 text-sm font-medium transition-colors",
-              market === tab.key
-                ? "bg-primary text-white shadow-sm"
-                : "text-text-secondary hover:bg-black/[0.04]"
-            )}
-          >
-            {tab.label}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex rounded-lg border border-black/[0.08] bg-surface-card p-1">
+          {(
+            [
+              { key: "IN", label: "India Stocks (INR)" },
+              { key: "US", label: "USA Stocks (USD)" },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => {
+                setMarket(tab.key);
+                setEditingId(null);
+                setError("");
+              }}
+              className={cn(
+                "rounded-md px-4 py-1.5 text-sm font-medium transition-colors",
+                market === tab.key
+                  ? "bg-primary text-white shadow-sm"
+                  : "text-text-secondary hover:bg-black/[0.04]"
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+        {copyable.length > 0 && (
+          <Button variant="outline" size="sm" onClick={handleCopyPrevious} loading={copying}>
+            <Copy className="size-4" />
+            Copy last month ({copyable.length})
+          </Button>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -389,6 +431,12 @@ export function StocksManager({
         )}
       </Card>
       </ScrollReveal>
+
+      {trends?.[market] && (
+        <ScrollReveal delay={80}>
+          <StocksTrendChart data={trends[market]} market={market} />
+        </ScrollReveal>
+      )}
     </div>
   );
 }

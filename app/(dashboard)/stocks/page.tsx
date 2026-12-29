@@ -2,10 +2,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getAuthUser } from "@/lib/supabase";
-import { getStockHoldings } from "@/lib/stockQueries";
+import { getStockHoldings, type StockMarket } from "@/lib/stockQueries";
 import { getUsdToInrRate } from "@/lib/exchangeRate";
-import { monthLabel, nowInAppTimezone } from "@/lib/utils";
+import { monthLabel, shortMonthLabel, nowInAppTimezone } from "@/lib/utils";
 import { StocksManager } from "@/components/StocksManager";
+import type { StockTrendPoint } from "@/components/StocksTrendChart";
 
 function shiftMonth(year: number, month: number, delta: number) {
   const date = new Date(Date.UTC(year, month - 1 + delta, 1));
@@ -32,6 +33,34 @@ export default async function StocksPage({
 
   const prev = shiftMonth(year, month, -1);
   const next = shiftMonth(year, month, 1);
+
+  const prevHoldings = allHoldings.filter((h) => h.year === prev.year && h.month === prev.month);
+  const previousToCopy = prevHoldings
+    .filter((ph) => !monthHoldings.some((m) => m.market === ph.market && m.name.toLowerCase() === ph.name.toLowerCase()))
+    .map((ph) => ({
+      market: ph.market,
+      name: ph.name,
+      invested: ph.invested,
+      currentValue: ph.currentValue,
+      notes: ph.notes,
+    }));
+
+  const buildTrend = (market: StockMarket): StockTrendPoint[] =>
+    Array.from({ length: 6 }, (_, i) => {
+      const target = shiftMonth(year, month, -(5 - i));
+      const rows = allHoldings.filter((h) => h.market === market && h.year === target.year && h.month === target.month);
+      const invested = rows.reduce((s, r) => s + r.invested, 0);
+      const live = rows.reduce((s, r) => s + r.currentValue, 0);
+      return {
+        month: shortMonthLabel(target.year, target.month - 1),
+        invested,
+        live,
+        profit: live - invested,
+      };
+    });
+
+  const inTrend = buildTrend("IN");
+  const usTrend = buildTrend("US");
 
   return (
     <div className="space-y-6">
@@ -63,7 +92,14 @@ export default async function StocksPage({
         </div>
       </div>
 
-      <StocksManager holdings={monthHoldings} month={month} year={year} usdRate={usdRate} />
+      <StocksManager
+        holdings={monthHoldings}
+        previousHoldings={previousToCopy}
+        trends={{ IN: inTrend, US: usTrend }}
+        month={month}
+        year={year}
+        usdRate={usdRate}
+      />
     </div>
   );
 }

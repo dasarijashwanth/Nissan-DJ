@@ -255,7 +255,7 @@ function SortableHeader({
         <ArrowUpDown
           className={cn(
             "size-3",
-            active === sortKey ? "text-text-secondary" : "text-slate-300",
+            active === sortKey ? "text-text-secondary" : "text-text-muted/50",
             active === sortKey && dir === "asc" && "rotate-180"
           )}
         />

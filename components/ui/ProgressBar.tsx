@@ -19,7 +19,7 @@ export function ProgressBar({ value, color = "var(--color-primary)", className }
   }, [clamped]);
 
   return (
-    <div className={cn("h-2 w-full overflow-hidden rounded-full bg-slate-100", className)}>
+    <div className={cn("h-2 w-full overflow-hidden rounded-full bg-black/[0.08] dark:bg-white/[0.1]", className)}>
       <div
         className="h-full rounded-full transition-[width] duration-500 ease-out"
         style={{ width: `${width}%`, background: color }}
