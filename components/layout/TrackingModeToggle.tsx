@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Wallet, Car, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { setTrackingMode } from "@/lib/trackingModeActions";
@@ -11,12 +11,15 @@ import type { TrackingMode } from "@/lib/trackingMode";
 export function TrackingModeToggle({ mode }: { mode: TrackingMode }) {
   const [pending, startTransition] = useTransition();
   const pathname = usePathname();
+  const router = useRouter();
   const isVision = pathname.startsWith("/vision");
 
   function select(next: TrackingMode) {
-    if (next === mode || pending) return;
-    startTransition(() => {
-      setTrackingMode(next);
+    if (next === mode && !isVision) return;
+    if (pending) return;
+    startTransition(async () => {
+      await setTrackingMode(next);
+      if (isVision) router.push("/");
     });
   }
 
