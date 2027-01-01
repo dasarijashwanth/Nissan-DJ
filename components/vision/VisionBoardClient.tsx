@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Sparkles,
@@ -25,7 +25,17 @@ import { Input, Select, Textarea } from "@/components/ui/Input";
 import { AnimatedAmount } from "@/components/ui/AnimatedAmount";
 import { useToast } from "@/components/ui/Toast";
 import { TiltCard } from "@/components/vision/TiltCard";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { cn, formatDate } from "@/lib/utils";
+
+const CATEGORY_GRADIENT: Record<string, string> = {
+  Money: "from-emerald-400 via-teal-400 to-cyan-400",
+  Career: "from-indigo-400 via-violet-400 to-purple-500",
+  Health: "from-rose-400 via-pink-500 to-orange-400",
+  Family: "from-amber-400 via-orange-400 to-pink-400",
+  Learning: "from-sky-400 via-blue-500 to-indigo-500",
+  Lifestyle: "from-violet-400 via-fuchsia-400 to-pink-400",
+};
 import type {
   AchievementDTO,
   DailyRoutineLogDTO,
@@ -64,6 +74,29 @@ export function VisionBoardClient({
   const router = useRouter();
   const toast = useToast();
   const [tab, setTab] = useState<SubTab>("board");
+  const heroRef = useRef<HTMLDivElement>(null);
+
+  // Apple-style scroll-linked hero depth: smooth scale, subtle parallax drift & fade
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const p = Math.min(1, Math.max(0, window.scrollY / 380));
+      hero.style.transform = `translate3d(0, ${(p * -24).toFixed(1)}px, 0) scale(${(1 - p * 0.055).toFixed(4)})`;
+      hero.style.opacity = `${(1 - p * 0.4).toFixed(3)}`;
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
   const today = isoToday();
   const [selectedDate, setSelectedDate] = useState(today);
   const [calMonth, setCalMonth] = useState(() => {
@@ -294,8 +327,11 @@ export function VisionBoardClient({
 
   return (
     <div className="space-y-6">
-      {/* Luxury Aurora Hero Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-violet-500/25 bg-[#0e0b1f] p-6 text-white shadow-[0_24px_60px_-20px_rgba(99,102,241,0.45)] sm:p-8">
+      {/* Luxury Aurora Hero Banner — Apple Scroll-Linked Depth */}
+      <div
+        ref={heroRef}
+        className="relative overflow-hidden rounded-3xl border border-violet-400/25 bg-[#0e0b1f]/90 p-6 text-white shadow-[0_24px_80px_-20px_rgba(124,58,237,0.55)] backdrop-blur-xl will-change-transform sm:p-10"
+      >
         <div
           aria-hidden="true"
           className="vision-orb pointer-events-none absolute -top-24 -left-16 size-72 rounded-full bg-indigo-500/35 blur-3xl"
@@ -446,8 +482,10 @@ export function VisionBoardClient({
             </Card>
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {goals.map((g) => (
-                <TiltCard key={g.id} className={cn("flex flex-col", g.status === "completed" && "ring-2 ring-emerald-500/50")}>
+              {goals.map((g, idx) => (
+                <ScrollReveal key={g.id} delay={Math.min(idx * 55, 280)}>
+                <TiltCard className={cn("flex h-full flex-col bg-[#110e24]/85 text-slate-100 backdrop-blur-xl", g.status === "completed" && "ring-2 ring-emerald-400/60")}>
+                  <div className={cn("h-1.5 w-full bg-gradient-to-r", CATEGORY_GRADIENT[g.category] ?? CATEGORY_GRADIENT.Lifestyle)} />
                   {g.imageUrl && (
                     <div className="h-40 w-full overflow-hidden bg-black/[0.06]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -503,6 +541,7 @@ export function VisionBoardClient({
                     </div>
                   </div>
                 </TiltCard>
+                </ScrollReveal>
               ))}
             </div>
           )}
