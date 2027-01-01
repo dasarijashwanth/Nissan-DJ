@@ -16,6 +16,7 @@ import {
   TrendingUp,
   Bell,
   Settings,
+  Sparkles,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,7 @@ const ITEMS = [
   { href: "/india", label: "Sent to India", group: "Savings", icon: Send, keywords: "inr transfer family remittance" },
   { href: "/cheeti", label: "Cheeti", group: "Savings", icon: PiggyBank, keywords: "chit fund loans savings" },
   { href: "/stocks", label: "Stocks (IND & USA)", group: "Savings", icon: TrendingUp, keywords: "portfolio profit equity shares" },
+  { href: "/vision", label: "2027 Vision Board", group: "Life OS", icon: Sparkles, keywords: "goals routine habits calendar achievements wins" },
   { href: "/alerts", label: "Alerts", group: "System", icon: Bell, keywords: "notifications reminders" },
   { href: "/settings", label: "Settings", group: "System", icon: Settings, keywords: "preferences theme push account" },
 ] as const;

@@ -22,6 +22,10 @@ model User {
   chitFundPlans  ChitFundPlan[]
   loansGiven     LoanGiven[]
   stockHoldings  StockHolding[]
+  visionGoals    VisionGoal[]
+  routineHabits  RoutineHabit[]
+  dailyRoutineLogs DailyRoutineLog[]
+  achievements   Achievement[]
   pushSubscriptions PushSubscription[]
   preferences    Json?
 }
@@ -87,6 +91,70 @@ model StockHolding {
   @@index([userId])
   @@index([userId, market])
   @@index([userId, year, month])
+}
+
+/** 2027 Vision Board goals — synced across devices via Postgres. */
+model VisionGoal {
+  id           String    @id @default(uuid())
+  userId       String
+  title        String
+  category     String    @default("Lifestyle") // Career | Money | Health | Family | Learning | Lifestyle
+  quarter      String    @default("All Year")  // Q1 | Q2 | Q3 | Q4 | All Year
+  why          String?
+  imageUrl     String?
+  progress     Int       @default(0) // 0-100
+  status       String    @default("active") // active | completed
+  dueDate      DateTime?
+  createdAt    DateTime  @default(now())
+  user         User      @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+/** Daily routine habit definitions split into Morning / Afternoon / Evening. */
+model RoutineHabit {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  block     String   @default("morning") // morning | afternoon | evening
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+/** Daily check-in log: completed habit IDs, mood (1-5), and nightly 3-line reflection. */
+model DailyRoutineLog {
+  id                String   @id @default(uuid())
+  userId            String
+  date              String   // YYYY-MM-DD
+  completedHabitIds String[] @default([])
+  mood              Int?     // 1-5
+  win               String?
+  lesson            String?
+  focus             String?
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id])
+
+  @@unique([userId, date])
+  @@index([userId])
+}
+
+/** Trophy timeline of 2027 achievements and milestones. */
+model Achievement {
+  id         String   @id @default(uuid())
+  userId     String
+  title      String
+  category   String   @default("Lifestyle")
+  notes      String?
+  achievedAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([achievedAt])
 }
 
 /** A private loan given to someone, at a monthly interest rate — tracks Outstanding Amount (principal plus any interest accrued since startDate that hasn't yet shown up as a "received" ChitFund entry for the same borrowerName). Purely informational, like the rest of Cheeti. */

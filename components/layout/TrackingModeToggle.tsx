@@ -1,13 +1,17 @@
 "use client";
 
 import { useTransition } from "react";
-import { Wallet, Car } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Wallet, Car, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { setTrackingMode } from "@/lib/trackingModeActions";
 import type { TrackingMode } from "@/lib/trackingMode";
 
 export function TrackingModeToggle({ mode }: { mode: TrackingMode }) {
   const [pending, startTransition] = useTransition();
+  const pathname = usePathname();
+  const isVision = pathname.startsWith("/vision");
 
   function select(next: TrackingMode) {
     if (next === mode || pending) return;
@@ -54,6 +58,19 @@ export function TrackingModeToggle({ mode }: { mode: TrackingMode }) {
       >
         <Car className="size-4" />
       </button>
+      <Link
+        href="/vision"
+        aria-label="2027 Vision Board"
+        title="2027 Vision Board"
+        className={cn(
+          "flex size-8 items-center justify-center rounded-md transition-colors",
+          isVision
+            ? "bg-surface-card text-indigo-600 shadow-sm dark:text-indigo-400"
+            : "text-text-muted hover:text-text-secondary"
+        )}
+      >
+        <Sparkles className="size-4" />
+      </Link>
     </div>
   );
 }
