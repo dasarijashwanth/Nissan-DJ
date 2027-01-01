@@ -765,7 +765,15 @@ function render(moved) {
   $('#page').innerHTML = VIEWS[view]();
   refresh(); growAll();
   const th = $('.ht th.on'); if (th) th.closest('.scroll').scrollLeft = th.offsetLeft - innerWidth + 110;
-  if (view === 'vision') document.querySelectorAll('.pic').forEach(el => getPhoto(el.dataset.pic).then(src => { if (src) el.querySelector('img').src = src; }).catch(() => {}));
+  if (view === 'vision') document.querySelectorAll('.pic').forEach(el => {
+    const id = el.dataset.pic, p = state.photos.find(x => x.id === id), img = el.querySelector('img');
+    if (p?.url) { img.src = p.url; img.onerror = () => getPhoto(id).then(src => { if (src) img.src = src; }).catch(() => {}); return; }
+    getPhoto(id).then(src => {
+      if (!src) return;
+      img.src = src;
+      if (p && !p.url) syncDataUrlPhoto(p, src);
+    }).catch(() => {});
+  });
 }
 function go(v, i) { const h = `#${v}/${key(clamp(i))}`; if (location.hash === h) render(); else location.hash = h; }
 function route() {
@@ -1039,15 +1047,36 @@ function setupNext(f, n) {
 $('#setup').addEventListener('cancel', e => { e.preventDefault(); state.setup = true; save(); $('#setup').close(); render(); });
 
 /* ---------- Photos ---------- */
+const uploadingPhotos = new Set();
+async function uploadPhotoBlob(id, blob) {
+  const fd = new FormData();
+  fd.append('id', id);
+  fd.append('file', blob, `${id}.webp`);
+  const res = await fetch('/api/planner/photo', { method: 'POST', body: fd });
+  if (!res.ok) throw new Error('upload failed');
+  return res.json();
+}
+async function syncDataUrlPhoto(p, dataUrl) {
+  if (!p || p.url || uploadingPhotos.has(p.id)) return;
+  uploadingPhotos.add(p.id);
+  try {
+    const blob = await (await fetch(dataUrl)).blob();
+    const res = await uploadPhotoBlob(p.id, blob);
+    if (res?.url) { p.url = res.url; p.storagePath = res.path || ''; save(); }
+  } catch {}
+  finally { uploadingPhotos.delete(p.id); }
+}
 async function addPhotos(files) {
   let bad = 0;
   for (const file of files) {
     try {
       const img = await createImageBitmap(file), k = Math.min(1, 1100 / Math.max(img.width, img.height)), c = document.createElement('canvas');
       c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      const id = uid(), n = state.photos.length;
-      await putPhoto(id, c.toDataURL('image/webp', .84));
-      state.photos.push({ id, board: activeBoard, cat: vbCat === 'All' ? 'Career' : vbCat, caption: '', ...(innerWidth < 700 ? { x: 4 + n % 2 * 48, y: 4 + Math.floor(n / 2) % 3 * 40, w: 43 } : { x: 3 + n % 4 * 24, y: 3 + Math.floor(n / 4) % 2 * 28, w: 22 }) });
+      const id = uid(), n = state.photos.length, dataUrl = c.toDataURL('image/webp', .84);
+      await putPhoto(id, dataUrl);
+      const item = { id, board: activeBoard, cat: vbCat === 'All' ? 'Career' : vbCat, caption: '', url: '', storagePath: '', ...(innerWidth < 700 ? { x: 4 + n % 2 * 48, y: 4 + Math.floor(n / 2) % 3 * 40, w: 43 } : { x: 3 + n % 4 * 24, y: 3 + Math.floor(n / 4) % 2 * 28, w: 22 }) };
+      state.photos.push(item);
+      syncDataUrlPhoto(item, dataUrl);
     } catch { bad++; }
   }
   save(); render(); if (bad) toast(`${plural(bad, 'photo')} could not be added. Try a JPG or PNG.`);
