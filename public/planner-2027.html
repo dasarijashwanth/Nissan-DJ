@@ -234,6 +234,38 @@ dialog .act{display:flex;gap:10px;justify-content:flex-end;margin-top:4px}
 .toast[hidden]{display:none}.toast button{border:0;background:none;padding:0;color:#fff;font-weight:800;text-decoration:underline}
 .conf{position:fixed;top:-20px;width:9px;height:15px;border-radius:3px;z-index:30;pointer-events:none}
 
+/* ---------- New Planner 2027 Features (#1-#5, #8-#11) ---------- */
+.sync-dot{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--soft)}
+.sync-dot i{width:7px;height:7px;border-radius:50%;background:var(--good)}
+.sync-dot.saving i{background:var(--great)}
+.sync-dot.off i{background:#94a3b8}
+.quote-bar{margin-top:10px;display:inline-block;padding:7px 13px;border-radius:14px;background:#ffffff7a;font-size:13px;font-style:italic;color:var(--ink);max-width:44ch;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.is-night .quote-bar{background:#181c4c99;color:#eef2ff}
+.pomo{text-align:center;display:grid;gap:10px;justify-items:center}
+.pomo-time{font:700 32px/1 var(--body);font-variant-numeric:tabular-nums;color:var(--accent)}
+.pomo-btns{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.review-grid{display:grid;gap:9px;margin-top:8px}
+.review-grid label{font-size:12px;font-weight:700;color:var(--soft);display:grid;gap:3px}
+.vb-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.vb-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.vb-tab{border:1px solid var(--edge);background:#ffffff78;border-radius:999px;padding:6px 13px;font-size:13px;font-weight:700;color:var(--soft)}
+.vb-tab[aria-pressed=true]{background:var(--ink);color:#fff;border-color:transparent}
+.pic .cap{display:block;width:100%;border:0;background:none;font-size:12px;font-weight:600;padding:5px 4px 2px;color:var(--ink);text-align:center}
+.pic .tag{display:inline-block;margin:2px auto 3px;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:700;background:color-mix(in oklab,var(--c2) 38%,#fff);color:var(--ink);cursor:pointer;border:0}
+.pic .tag-wrap{text-align:center}
+.note-card{position:absolute;left:calc(var(--x)*1cqw);top:calc(var(--y)*1cqw);width:calc(var(--w)*1cqw);min-height:110px;touch-action:none;cursor:grab;border-radius:14px;padding:12px;box-shadow:0 12px 24px -10px #2a2f6b66;display:flex;flex-direction:column;gap:6px;border:1px solid #ffffff99}
+.note-card:active{cursor:grabbing}
+.note-card textarea{flex:1;width:100%;border:0;background:none;resize:none;font:600 13.5px/1.38 var(--body);color:#23275a;min-height:66px}
+.note-card .nfoot{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.note-card .x{opacity:1;position:static;width:22px;height:22px;font-size:16px;line-height:20px}
+.note-card .cdot{width:16px;height:16px;border-radius:50%;border:1.5px solid #23275a33;background:#fff;padding:0}
+.locked .pic,.locked .note-card{cursor:default!important}
+.locked .pic .rs{display:none}
+.wins-list{display:grid;gap:12px}
+.win-card{display:flex;align-items:flex-start;gap:14px;padding:16px 18px}
+.win-badge{width:42px;height:42px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:20px;background:linear-gradient(135deg,#fde68a,#f59e0b);box-shadow:0 6px 16px -6px #f59e0b99}
+.dj-sync-box{margin-top:12px;padding:12px 14px;border-radius:14px;background:#ffffff88;border:1px solid var(--edge);font-size:13px;display:grid;gap:4px}
+
 /* ---------- Small screens: one column ---------- */
 @media(max-width:1000px){
   .app{display:block;padding:16px 16px 110px}
@@ -286,6 +318,18 @@ dialog .act{display:flex;gap:10px;justify-content:flex-end;margin-top:4px}
 const YEAR = 2027, STORE = 'planner-' + YEAR, GLASSES = 8, FIRST_HOUR = 6, LAST_HOUR = 21;
 const MOODS = [['great', 'Great', 'M11 21q7 9 14 0'], ['good', 'Good', 'M12 22q6 5 12 0'], ['okay', 'Okay', 'M12 24h12'], ['low', 'Low', 'M12 25q6-4 12 0'], ['rough', 'Rough', 'M11 27q7-8 14 0']];
 const PAIRS = [['#cdbdf6', '#8fb4f0'], ['#ffc9b5', '#f09cb4'], ['#cfe8c4', '#7fc2b4'], ['#ffe1a8', '#f3a683'], ['#bfe3f5', '#8d9be8'], ['#f3c6e6', '#a98be4']];
+const BOARDS = ['2027 Overall', 'Career & Tech', 'Health & Fitness', 'Travel & Dream Car'];
+const VB_CATS = ['All', 'Career', 'Money', 'Health', 'Travel', 'Family'];
+const NOTE_COLORS = ['#fef3c7', '#e0e7ff', '#fce7f3', '#dcfce7', '#ffedd5'];
+const QUOTES = [
+  'Small daily ticks compound into an extraordinary year.',
+  'Consistency beats intensity every single time.',
+  'Build the habits of the person you want to become in 2027.',
+  'Focus on progress, not perfection.',
+  'One clear priority finished today is worth ten half-done.',
+  'Protect your mornings and the rest of the day follows.',
+  'Every check mark is a promise kept to yourself.',
+];
 
 /* ================= Dates (day index 0 = 1 January) ================= */
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -311,12 +355,15 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0)
 const isHex = c => /^#[0-9a-f]{6}$/i.test(c);
 function normalise(raw) {
   if (!raw || raw.v !== 1 || !raw.days || typeof raw.days !== 'object' || !Array.isArray(raw.habits) || !Array.isArray(raw.goals)) return null;
-  const s = { setup: false, name: '', theme: '', colors: PAIRS[0], scene: 'auto', weeks: {}, photos: [], ...raw };
+  const s = { setup: false, name: '', theme: '', colors: PAIRS[0], scene: 'auto', weeks: {}, photos: [], stickies: [], wins: [], boardLocked: false, ...raw };
   s.colors = Array.isArray(s.colors) && s.colors.length === 2 && s.colors.every(isHex) ? s.colors : PAIRS[0];
   s.money = { name: '', target: 0, cur: '$', log: [], ...raw.money };
   s.goals = s.goals.map(g => ({ now: 0, target: 10, ...g, steps: g.steps || [] }));
+  s.photos = (s.photos || []).map(p => ({ board: BOARDS[0], cat: 'Career', caption: '', ...p }));
+  s.stickies = (s.stickies || []).map(n => ({ board: BOARDS[0], color: NOTE_COLORS[0], w: 22, ...n }));
+  s.wins = Array.isArray(s.wins) ? s.wins : [];
   for (const k in s.days) {
-    const d = s.days[k] = { todo: [], note: '', habits: {}, mood: '', water: 0, ev: [], ...s.days[k] };
+    const d = s.days[k] = { todo: [], note: '', win: '', lesson: '', focus: '', habits: {}, mood: '', water: 0, ev: [], ...s.days[k] };
     d.top = [0, 1, 2].map(i => d.top?.[i] || { t: '', d: false });
     if (d.plan) { for (const h in d.plan) if (d.plan[h]) d.ev.push({ id: uid(), t: d.plan[h], at: pad(h) + ':00' }); delete d.plan; }
   }
@@ -324,13 +371,42 @@ function normalise(raw) {
 }
 const fresh = () => normalise({ v: 1, days: {}, habits: [], goals: [] });
 const load = () => { try { return normalise(JSON.parse(localStorage.getItem(STORE))) || fresh(); } catch { return fresh(); } };
-let state = load(), warned = false;
-function save() {
+let state = load(), warned = false, syncStatus = 'saved', syncTimer = null;
+function setSyncBadge(st) {
+  syncStatus = st;
+  const el = document.getElementById('sync-badge');
+  if (!el) return;
+  el.className = 'sync-dot ' + st;
+  el.innerHTML = `<i></i>${st === 'saving' ? 'Syncing' : st === 'off' ? 'Local' : 'Synced'}`;
+}
+function save(skipCloud = false) {
   hideToast();
   try { localStorage.setItem(STORE, JSON.stringify(state)); }
   catch { if (!warned) { warned = true; toast('This browser is not saving your planner. Download a backup in Settings.'); } }
+  if (!skipCloud) {
+    setSyncBadge('saving');
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(async () => {
+      try {
+        const res = await fetch('/api/planner', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ state }) });
+        setSyncBadge(res.ok ? 'saved' : 'off');
+      } catch { setSyncBadge('off'); }
+    }, 900);
+  }
 }
-const blank = () => ({ top: [0, 1, 2].map(() => ({ t: '', d: false })), todo: [], note: '', habits: {}, mood: '', water: 0, ev: [] });
+async function pullCloud() {
+  try {
+    const res = await fetch('/api/planner');
+    if (!res.ok) { setSyncBadge('off'); return; }
+    const data = await res.json();
+    if (data?.state) {
+      const next = normalise(data.state);
+      if (next) { state = next; save(true); render(); }
+    }
+    setSyncBadge('saved');
+  } catch { setSyncBadge('off'); }
+}
+const blank = () => ({ top: [0, 1, 2].map(() => ({ t: '', d: false })), todo: [], note: '', win: '', lesson: '', focus: '', habits: {}, mood: '', water: 0, ev: [] });
 const BLANK = blank();
 const peek = k => state.days[k] || BLANK;
 const day = k => state.days[k] ||= blank();
@@ -390,6 +466,7 @@ const ICONS = {
   week: '<path d="M4 5v14M9.3 5v14M14.7 5v14M20 5v14"/>', calendar: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>',
   habits: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.4 2.4 4.6-5"/>', goals: '<path d="M6 21V4l11 4-11 4"/>',
   money: '<path d="M8 4h8M7 7c-2 2-3 4-3 7a6 6 0 006 6h4a6 6 0 006-6c0-3-1-5-3-7z"/>', vision: '<rect x="4" y="4" width="9" height="9" rx="2"/><rect x="11" y="11" width="9" height="9" rx="2"/>',
+  wins: '<path d="M8 4h8v5a4 4 0 01-8 0V4zM12 13v4M9 20h6M8 6H5v2a3 3 0 003 3M16 6h3v2a3 3 0 01-3 3"/>',
   year: '<path d="M6 6h0M12 6h0M18 6h0M6 12h0M12 12h0M18 12h0M6 18h0M12 18h0M18 18h0" stroke-width="3.4"/>',
   settings: '<path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/>', more: '<path d="M5 12h0M12 12h0M19 12h0" stroke-width="3.4"/>',
   prev: '<path d="M14.5 6l-6 6 6 6"/>', next: '<path d="M9.5 6l6 6-6 6"/>', plus: '<path d="M12 6v12M6 12h12"/>', minus: '<path d="M6 12h12"/>',
@@ -462,11 +539,27 @@ function refresh() {
 }
 
 /* ================= Views ================= */
-const PAGES = [['today', 'Today'], ['week', 'Week'], ['calendar', 'Calendar'], ['habits', 'Habits'], ['goals', 'Goals'], ['money', 'Money'], ['vision', 'Vision board'], ['year', 'Year'], ['settings', 'Settings']];
-let view = 'today', cur = clamp(today()), lens = 'mood';
+const PAGES = [['today', 'Today'], ['week', 'Week'], ['calendar', 'Calendar'], ['habits', 'Habits'], ['goals', 'Goals'], ['wins', 'Wins'], ['money', 'Money'], ['vision', 'Vision board'], ['year', 'Year'], ['settings', 'Settings']];
+let view = 'today', cur = clamp(today()), lens = 'mood', activeBoard = BOARDS[0], vbCat = 'All', djSummary = null;
+let pomoMode = 'focus', pomoLeft = 25 * 60, pomoInt = null;
+const pomoFmt = () => `${pad(Math.floor(pomoLeft / 60))}:${pad(pomoLeft % 60)}`;
+function chime() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const ctx = new AC(), o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = 660; g.gain.setValueAtTime(0.001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+    o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.65);
+  } catch {}
+}
+function pomoTickUI() {
+  const t = document.getElementById('pomo-time'); if (t) t.textContent = pomoFmt();
+  const b = document.getElementById('pomo-toggle'); if (b) b.textContent = pomoInt ? 'Pause' : 'Start';
+}
 const $ = s => document.querySelector(s);
 const A = (v, label) => `value="${esc(v)}" aria-label="${esc(label)}"`;
-const total = () => '<div class="pill glass" id="total"><span data-live="total"></span>boxes ticked</div>';
+const total = () => `<div class="pill glass" id="total"><span data-live="total"></span>boxes ticked <span class="sync-dot ${syncStatus}" id="sync-badge"><i></i>${syncStatus === 'saving' ? 'Syncing' : syncStatus === 'off' ? 'Local' : 'Synced'}</span></div>`;
 const stepper = u => `<button class="btn sq" data-go="-1" aria-label="Previous ${u}">${icon('prev')}</button><button class="btn" data-go="0">Today</button><button class="btn sq" data-go="1" aria-label="Next ${u}">${icon('next')}</button>`;
 const head = (title, sub, end = '') => `<div class="head"><div><h1>${title}</h1>${sub ? `<p class="sub soft">${sub}</p>` : ''}</div><div class="end">${end}${total()}</div></div>`;
 const box = (ref, on, label, off) => `<input type="checkbox" data-tick="${esc(ref)}" aria-label="${esc(label)}"${on ? ' checked' : ''}${off ? ' disabled' : ''}>`;
@@ -487,19 +580,21 @@ const VIEWS = {
       const l = ev.filter(e => e.at && hr(e) === i);
       hours += `<div class="hour${isToday && h === i ? ' now' : ''}"><span>${clock(i)}</span>${l.length ? `<div>${l.map(e => evBtn(k, e, !e.at.endsWith(':00') || parseInt(e.at) !== i)).join('')}</div>` : `<button class="slot" data-new="${k}|${pad(i)}:00" aria-label="Add a plan at ${clock(i)}"></button>`}</div>`;
     }
-    const hs = habitsFor(k);
-    return `<div class="today"><div class="head"><div><h1>${hi}</h1><p class="sub">${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${YEAR}</p>${state.theme ? `<p class="sub">My word for ${YEAR}: ${esc(state.theme)}</p>` : ''}</div><div class="end">${stepper('day')}${total()}</div></div>
+    const hs = habitsFor(k), quote = QUOTES[Math.abs(cur) % QUOTES.length];
+    return `<div class="today"><div class="head"><div><h1>${hi}</h1><p class="sub">${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${YEAR}</p>${state.theme ? `<p class="sub">My word for ${YEAR}: ${esc(state.theme)}</p>` : ''}<p class="quote-bar">“${quote}”</p></div><div class="end">${stepper('day')}${total()}</div></div>
     <div class="g">
       <section class="card glass" style="grid-column:span 12"><div class="ch"><h2>Habits</h2><span data-live="day|${k}"></span></div>
         ${hs.length ? `<div class="habs">${hs.map(q => `<label class="hab">${box(`habit|${k}|${q.id}`, x.habits[q.id], q.name)}<span><b>${esc(q.name)}</b><span class="wk">${[6, 5, 4, 3, 2, 1].map(n => `<i${cur - n >= 0 && peek(key(cur - n)).habits[q.id] ? ' class="on"' : ''}></i>`).join('')}<span data-live="streak|${esc(q.id)}|${k}"></span></span></span></label>`).join('')}</div>` : `<p class="soft">No habits yet. <a href="#habits/${k}" style="text-decoration:underline;font-weight:700">Add your first one</a></p>`}</section>
       <div class="stack" style="grid-column:span 5">
         <section class="card glass" style="--i:1"><h2>Top three</h2>${[0, 1, 2].map(i => `<div class="row">${box(`top|${k}|${i}`, x.top[i].d, x.top[i].t || 'Priority ' + (i + 1), !x.top[i].t.trim())}${area(`top|${k}|${i}`, x.top[i].t, 'Priority ' + (i + 1), ['What matters most', 'Then this', 'And this'][i])}</div>`).join('')}</section>
-        <section class="card glass" style="--i:2"><h2>To do</h2>${x.todo.map(t => item('todo', k, t)).join('')}${addRow('todo|' + k, 'Add a to-do')}${cur < LAST ? '<button class="btn" data-act="carry" style="margin-top:14px">Move unfinished to tomorrow</button>' : ''}</section></div>
+        <section class="card glass" style="--i:2"><h2>To do</h2>${x.todo.map(t => item('todo', k, t)).join('')}${addRow('todo|' + k, 'Add a to-do')}${cur < LAST ? '<button class="btn" data-act="carry" style="margin-top:14px">Move unfinished to tomorrow</button>' : ''}</section>
+        <section class="card glass" style="--i:3"><h2>Evening review</h2><div class="review-grid"><label>Today's win<input class="in" data-text="win|${k}" value="${esc(x.win)}" placeholder="One thing you're proud of"></label><label>Lesson learned<input class="in" data-text="lesson|${k}" value="${esc(x.lesson)}" placeholder="What would you improve?"></label><label>Tomorrow's #1 focus<input class="in" data-text="dfocus|${k}" value="${esc(x.focus)}" placeholder="Top priority for tomorrow"></label></div></section></div>
       <section class="card glass" style="--i:2;grid-column:span 4;align-self:start"><div class="ch"><h2>Plans</h2><button class="btn" data-new="${k}|">Add a plan</button></div>${hours}</section>
       <div class="stack" style="grid-column:span 3">
-        <section class="card glass" style="--i:3;padding-inline:14px"><h2 style="padding-left:8px">Mood</h2><div class="moods">${MOODS.map(([id, n, m]) => `<button class="mood" data-mood="${id}" aria-pressed="${x.mood === id}">${face(id, m)}${n}</button>`).join('')}</div></section>
-        <section class="card glass" style="--i:4"><h2>Water</h2><div class="water" id="water">${water(k)}</div></section>
-        <section class="card glass" style="--i:5"><h2>Journal</h2><textarea class="journal" data-text="note|${k}" aria-label="Journal" placeholder="A few lines about today">${esc(x.note)}</textarea></section></div>
+        <section class="card glass" style="--i:3"><h2>Focus timer</h2><div class="pomo"><div class="pomo-time" id="pomo-time">${pomoFmt()}</div><div class="pomo-btns"><button class="btn main" id="pomo-toggle" data-pomo="toggle">${pomoInt ? 'Pause' : 'Start'}</button><button class="btn" data-pomo="reset">Reset</button></div><div class="pomo-btns"><button class="vb-tab" data-pomo="focus" aria-pressed="${pomoMode === 'focus'}">25m Focus</button><button class="vb-tab" data-pomo="break" aria-pressed="${pomoMode === 'break'}">5m Break</button></div></div></section>
+        <section class="card glass" style="--i:4;padding-inline:14px"><h2 style="padding-left:8px">Mood</h2><div class="moods">${MOODS.map(([id, n, m]) => `<button class="mood" data-mood="${id}" aria-pressed="${x.mood === id}">${face(id, m)}${n}</button>`).join('')}</div></section>
+        <section class="card glass" style="--i:5"><h2>Water</h2><div class="water" id="water">${water(k)}</div></section>
+        <section class="card glass" style="--i:6"><h2>Journal</h2><textarea class="journal" data-text="note|${k}" aria-label="Journal" placeholder="A few lines about today">${esc(x.note)}</textarea></section></div>
     </div></div>`;
   },
 
@@ -545,14 +640,32 @@ const VIEWS = {
 
   money() {
     const q = state.money, s = saved(), p = q.target > 0 ? Math.max(0, Math.min(1, s / q.target)) : 0;
-    return head('Money', q.name ? 'Saving for ' + esc(q.name) : 'Fill the jar') + `<div class="money"><section class="card glass jar">${jar(p)}<div class="sum">${esc(q.cur)}${dots(s.toLocaleString('en-US'))}</div><p class="soft">${q.target > 0 ? `of ${esc(q.cur)}${q.target.toLocaleString()}, ${Math.round(p * 100)}% full` : 'Set a target to see the jar fill'}</p></section>
+    const djBox = djSummary ? `<div class="dj-sync-box"><span><b>Live from DJ:</b> $${djSummary.combinedUsd.toLocaleString()} combined</span><span class="soft">USD Net: $${djSummary.usdNet.toLocaleString()} · US Stocks: $${djSummary.usStocksUsd.toLocaleString()} · IND (₹): ${(djSummary.indiaInr + djSummary.cheetiInr + djSummary.inStocksInr).toLocaleString()}</span></div>` : '';
+    return head('Money', q.name ? 'Saving for ' + esc(q.name) : 'Fill the jar', '<button class="btn main" data-act="dj-sync">Sync from DJ</button>') + `<div class="money"><section class="card glass jar">${jar(p)}<div class="sum">${esc(q.cur)}${dots(s.toLocaleString('en-US'))}</div><p class="soft">${q.target > 0 ? `of ${esc(q.cur)}${q.target.toLocaleString()}, ${Math.round(p * 100)}% full` : 'Set a target to see the jar fill'}</p>${djBox}</section>
       <div class="stack"><section class="card glass" style="--i:1"><h2>Put money in</h2><form class="form" data-form="money"><input class="in" name="v" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Amount" aria-label="Amount"><button class="btn main" value="1">Add</button><button class="btn" value="-1">Take out</button></form>
         <div style="margin-top:12px">${[...q.log].reverse().slice(0, 8).map(x => `<div class="row"><span class="t">${x.a < 0 ? 'Took out' : 'Added'} ${esc(q.cur)}${Math.abs(x.a).toLocaleString()}</span><span class="soft">${esc(x.on)}</span>${del('money|' + x.id, 'entry')}</div>`).join('')}</div></section>
       <section class="card glass" style="--i:2"><h2>The jar</h2><div class="fields"><label class="wide">Saving for<input class="in" data-set="money.name" value="${esc(q.name)}" placeholder="A trip, a laptop, a safety net"></label><label>Target<input class="in" type="number" min="0" data-set="money.target" value="${q.target || ''}" placeholder="5000"></label><label>Currency sign<input class="in" data-set="money.cur" maxlength="4" value="${esc(q.cur)}"></label></div></section></div></div>`;
   },
 
+  wins() {
+    const autoWins = state.goals.filter(g => goalP(g) >= 1).map(g => ({ id: 'g-' + g.id, title: 'Completed goal: ' + g.title, cat: 'Goal', on: '2027', auto: true }));
+    const allWins = [...state.wins, ...autoWins];
+    return head('Achievements', 'Every milestone you unlock in ' + YEAR) + `<section class="card glass" style="margin-bottom:18px"><h2>Log a win</h2><form class="form" data-form="win" style="flex-wrap:wrap"><input class="in" name="v" placeholder="e.g. Hit $10k saved, ran 5K, cleared car debt" style="flex:1;min-width:220px" autocomplete="off"><select class="in" name="cat" style="width:140px">${VB_CATS.slice(1).map(c => `<option>${c}</option>`).join('')}</select><button class="btn main">Add win</button></form></section>
+      <div class="wins-list">${allWins.length ? allWins.map(w => `<div class="card glass win-card"><div class="win-badge">🏆</div><div style="flex:1"><b>${esc(w.title)}</b><p class="soft" style="font-size:13px">${esc(w.cat)} · ${esc(w.on)}</p></div>${w.auto ? '' : del('win|' + w.id, w.title)}</div>`).join('') : '<section class="card glass"><p class="soft">No wins logged yet — finish a goal or add your first achievement above!</p></section>'}</div>`;
+  },
+
   vision() {
-    return head('Vision board', 'Drag photos where you want them. Pull the corner to resize.', '<button class="btn main" data-act="photos">Add photos</button>') + `<section class="board glass card" id="board">${state.photos.length ? state.photos.map(p => `<div class="pic" tabindex="0" data-pic="${esc(p.id)}" style="--x:${+p.x};--y:${+p.y};--w:${+p.w}" aria-label="Photo. Arrow keys move it."><img alt=""><button class="x" data-del="photo|${esc(p.id)}" aria-label="Delete photo">×</button><button class="rs" tabindex="-1" aria-label="Resize"></button></div>`).join('') : '<div class="hint"><h2>Start with one photo that makes you want this year</h2><button class="btn" data-act="photos">Add photos</button></div>'}</section>`;
+    const bPhotos = state.photos.filter(p => (p.board || BOARDS[0]) === activeBoard && (vbCat === 'All' || (p.cat || 'Career') === vbCat));
+    const bNotes = state.stickies.filter(n => (n.board || BOARDS[0]) === activeBoard);
+    const hasItems = bPhotos.length || bNotes.length;
+    return head('Vision board', 'Drag photos & sticky notes. Click a tag to change category.', '<button class="btn" data-act="sticky">+ Sticky note</button><button class="btn main" data-act="photos">Add photos</button>') +
+      `<div class="vb-bar"><div class="vb-tabs">${BOARDS.map(b => `<button class="vb-tab" data-board="${esc(b)}" aria-pressed="${activeBoard === b}">${esc(b)}</button>`).join('')}</div>
+      <div class="vb-tabs">${VB_CATS.map(c => `<button class="vb-tab" data-vbcat="${c}" aria-pressed="${vbCat === c}">${c}</button>`).join('')}
+      <button class="btn" data-act="arrange">Auto-arrange</button><button class="btn" data-act="lock">${state.boardLocked ? 'Unlock' : 'Lock'}</button></div></div>
+      <section class="board glass card${state.boardLocked ? ' locked' : ''}" id="board">${hasItems ?
+        bPhotos.map(p => `<div class="pic" tabindex="0" data-pic="${esc(p.id)}" style="--x:${+p.x};--y:${+p.y};--w:${+p.w}" aria-label="Photo. Arrow keys move it."><img alt=""><div class="tag-wrap"><button class="tag" data-pctag="${esc(p.id)}" title="Click to switch category">${esc(p.cat || 'Career')}</button></div><input class="cap" data-pcap="${esc(p.id)}" value="${esc(p.caption || '')}" placeholder="Add caption..."><button class="x" data-del="photo|${esc(p.id)}" aria-label="Delete photo">×</button><button class="rs" tabindex="-1" aria-label="Resize"></button></div>`).join('') +
+        bNotes.map(n => `<div class="note-card" data-note="${esc(n.id)}" style="--x:${+n.x};--y:${+n.y};--w:${+n.w || 22};background:${esc(n.color || NOTE_COLORS[0])}"><textarea data-ntext="${esc(n.id)}" placeholder="Write a quote, goal, or reminder...">${esc(n.t || '')}</textarea><div class="nfoot"><button class="cdot" data-ncolor="${esc(n.id)}" title="Change colour" aria-label="Change sticky note colour"></button><button class="x" data-del="sticky|${esc(n.id)}" aria-label="Delete note">×</button></div></div>`).join('')
+        : `<div class="hint"><h2>Build your “${esc(activeBoard)}” board</h2><div class="form"><button class="btn" data-act="sticky">Add sticky note</button><button class="btn main" data-act="photos">Add photos</button></div></div>`}</section>`;
   },
 
   year() {
@@ -611,6 +724,7 @@ function move(n) {
 function target(ref, prop) {
   const [kind, a, b] = ref.split('|');
   return { top: () => [day(a).top[+b], prop], todo: () => [day(a).todo.find(x => x.id === b), prop], note: () => [day(a), 'note'],
+    win: () => [day(a), 'win'], lesson: () => [day(a), 'lesson'], dfocus: () => [day(a), 'focus'],
     habit: () => b ? [day(a).habits, b] : [state.habits.find(h => h.id === a), 'name'], focus: () => [state.weeks, a],
     goal: () => [goal(a), 'title'], step: () => [goal(a).steps.find(s => s.id === b), prop] }[kind]();
 }
@@ -657,6 +771,8 @@ addEventListener('change', e => {
 });
 addEventListener('input', e => {
   const el = e.target, ref = el.dataset.text;
+  if (el.dataset.pcap) { const p = state.photos.find(x => x.id === el.dataset.pcap); if (p) { p.caption = el.value; save(); } return; }
+  if (el.dataset.ntext) { const n = state.stickies.find(x => x.id === el.dataset.ntext); if (n) { n.t = el.value; save(); } return; }
   if (el.dataset.color) { setColours(Object.assign([...draft()], { [el.dataset.color]: el.value })); return; }
   if (!ref) return;
   hideToast();
@@ -699,6 +815,7 @@ addEventListener('submit', e => {
   if (kind === 'habit') { const m = dateAt(cur).getMonth(); state.habits.push({ id: uid(), name: v, since: key(Math.min(clamp(today()), monthStart(m) + monthLen(m) - 1)) }); }
   if (kind === 'goal') state.goals.push({ id: uid(), title: v, now: 0, target: 10, steps: [] });
   if (kind === 'money') { const d = new Date(); state.money.log.push({ id: uid(), a: Math.round(+v * 100) / 100 * +(e.submitter?.value || 1), on: `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}` }); }
+  if (kind === 'win') { const d = new Date(); state.wins.unshift({ id: uid(), title: v, cat: f.cat.value || 'Lifestyle', on: `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)} ${d.getFullYear()}` }); confetti(); }
   save(); render(); $(`[data-form=${kind}] input`).focus();
 });
 
@@ -707,6 +824,24 @@ addEventListener('click', e => {
   const ds = el.dataset;
   if (ds.go) move(+ds.go);
   if (ds.lens) { lens = ds.lens; render(); }
+  if (ds.board) { activeBoard = ds.board; vbCat = 'All'; render(); }
+  if (ds.vbcat) { vbCat = ds.vbcat; render(); }
+  if (ds.pctag) {
+    const p = state.photos.find(x => x.id === ds.pctag);
+    if (p) { const cats = VB_CATS.slice(1), idx = cats.indexOf(p.cat || 'Career'); p.cat = cats[(idx + 1) % cats.length]; save(); render(); }
+  }
+  if (ds.ncolor) {
+    const n = state.stickies.find(x => x.id === ds.ncolor);
+    if (n) { const idx = NOTE_COLORS.indexOf(n.color || NOTE_COLORS[0]); n.color = NOTE_COLORS[(idx + 1) % NOTE_COLORS.length]; save(); render(); }
+  }
+  if (ds.pomo === 'focus') { clearInterval(pomoInt); pomoInt = null; pomoMode = 'focus'; pomoLeft = 25 * 60; render(); }
+  if (ds.pomo === 'break') { clearInterval(pomoInt); pomoInt = null; pomoMode = 'break'; pomoLeft = 5 * 60; render(); }
+  if (ds.pomo === 'reset') { clearInterval(pomoInt); pomoInt = null; pomoLeft = (pomoMode === 'focus' ? 25 : 5) * 60; pomoTickUI(); }
+  if (ds.pomo === 'toggle') {
+    if (pomoInt) { clearInterval(pomoInt); pomoInt = null; }
+    else { pomoInt = setInterval(() => { pomoLeft--; if (pomoLeft <= 0) { clearInterval(pomoInt); pomoInt = null; pomoLeft = 0; chime(); confetti(); toast(pomoMode === 'focus' ? 'Focus session complete! Take a break.' : 'Break finished! Ready to focus.'); } pomoTickUI(); }, 1000); }
+    pomoTickUI();
+  }
   if (ds.pair) setColours([...PAIRS[ds.pair]]);
   if (ds.new) { const [k, at] = ds.new.split('|'); openPlan(k, { at }); }
   if (ds.ev) { const [k, id] = ds.ev.split('|'); openPlan(k, day(k).ev.find(x => x.id === id)); }
@@ -730,6 +865,8 @@ addEventListener('click', e => {
     if (kind === 'goal') state.goals = state.goals.filter(g => g.id !== a);
     if (kind === 'money') state.money.log = state.money.log.filter(x => x.id !== a);
     if (kind === 'photo') state.photos = state.photos.filter(x => x.id !== a);
+    if (kind === 'sticky') state.stickies = state.stickies.filter(x => x.id !== a);
+    if (kind === 'win') state.wins = state.wins.filter(x => x.id !== a);
     if (kind === 'habit') state.habits.find(h => h.id === a).off = key(clamp(today()));
     save(); render(); toast(kind === 'habit' ? 'Habit stopped. Past ticks still count.' : 'Deleted.', before);
   }
@@ -737,6 +874,33 @@ addEventListener('click', e => {
   if (ds.act === 'more') el.setAttribute('aria-expanded', $('#nav').classList.toggle('open'));
   if (ds.act === 'close') el.closest('dialog').close();
   if (ds.act === 'photos') $('#photos').click();
+  if (ds.act === 'sticky') {
+    const n = state.stickies.filter(x => (x.board || BOARDS[0]) === activeBoard).length;
+    state.stickies.push({ id: uid(), board: activeBoard, t: '', color: NOTE_COLORS[n % NOTE_COLORS.length], x: 6 + (n % 3) * 26, y: 12 + Math.floor(n / 3) * 24, w: 22 });
+    save(); render();
+  }
+  if (ds.act === 'lock') { state.boardLocked = !state.boardLocked; save(); render(); toast(state.boardLocked ? 'Vision Board locked.' : 'Vision Board unlocked.'); }
+  if (ds.act === 'arrange') {
+    const items = [
+      ...state.photos.filter(p => (p.board || BOARDS[0]) === activeBoard),
+      ...state.stickies.filter(n => (n.board || BOARDS[0]) === activeBoard),
+    ];
+    const cols = innerWidth < 700 ? 2 : 4, w = cols === 2 ? 44 : 21.5, gap = 3;
+    items.forEach((it, idx) => { it.w = w; it.x = 3 + (idx % cols) * (w + gap); it.y = 4 + Math.floor(idx / cols) * (cols === 2 ? 46 : 29); });
+    save(); render(); toast('Board arranged cleanly!');
+  }
+  if (ds.act === 'dj-sync') {
+    toast('Syncing live balance from DJ...');
+    fetch('/api/planner/dj-summary').then(r => r.json()).then(d => {
+      if (d && typeof d.combinedUsd === 'number') {
+        djSummary = d;
+        state.money.cur = '$';
+        state.money.name = state.money.name || 'Combined Net Worth (DJ)';
+        state.money.log = [{ id: uid(), a: d.combinedUsd, on: 'Synced DJ' }];
+        save(); render(); toast(`Synced $${d.combinedUsd.toLocaleString()} from DJ!`);
+      }
+    }).catch(() => toast('Could not reach DJ summary right now.'));
+  }
   if (ds.act === 'import') $('#restore').click();
   if (ds.act === 'export') backup();
   if (ds.act === 'unplan') { const before = JSON.stringify(state), f = el.form; day(f.dataset.k).ev = day(f.dataset.k).ev.filter(x => x.id !== f.dataset.id); save(); $('#plan').close(); render(); toast('Plan removed.', before); }
@@ -797,16 +961,21 @@ async function addPhotos(files) {
       c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       const id = uid(), n = state.photos.length;
       await putPhoto(id, c.toDataURL('image/webp', .84));
-      state.photos.push({ id, ...(innerWidth < 700 ? { x: 4 + n % 2 * 48, y: 4 + Math.floor(n / 2) % 3 * 40, w: 43 } : { x: 3 + n % 4 * 24, y: 3 + Math.floor(n / 4) % 2 * 28, w: 22 }) });
+      state.photos.push({ id, board: activeBoard, cat: vbCat === 'All' ? 'Career' : vbCat, caption: '', ...(innerWidth < 700 ? { x: 4 + n % 2 * 48, y: 4 + Math.floor(n / 2) % 3 * 40, w: 43 } : { x: 3 + n % 4 * 24, y: 3 + Math.floor(n / 4) % 2 * 28, w: 22 }) });
     } catch { bad++; }
   }
   save(); render(); if (bad) toast(`${plural(bad, 'photo')} could not be added. Try a JPG or PNG.`);
 }
 function place(el, p) { p.x = Math.max(-5, Math.min(97, p.x)); p.y = Math.max(-5, Math.min(125, p.y)); el.style.setProperty('--x', p.x); el.style.setProperty('--y', p.y); el.style.setProperty('--w', p.w); }
 addEventListener('pointerdown', e => {
-  const el = e.target.closest?.('.pic'); if (!el || e.target.closest('.x')) return;
-  const size = !!e.target.closest('.rs'), p = state.photos.find(x => x.id === el.dataset.pic), s = { ...p }, unit = $('#board').clientWidth / 100, x0 = e.clientX, y0 = e.clientY;
-  state.photos = [...state.photos.filter(x => x !== p), p]; document.querySelectorAll('.pic').forEach(q => q.style.zIndex = state.photos.findIndex(x => x.id === q.dataset.pic));
+  if (state.boardLocked) return;
+  const el = e.target.closest?.('.pic,.note-card'); if (!el || e.target.closest('.x,.cap,.tag,.cdot,textarea')) return;
+  const isNote = el.classList.contains('note-card');
+  const size = !isNote && !!e.target.closest('.rs');
+  const p = isNote ? state.stickies.find(x => x.id === el.dataset.note) : state.photos.find(x => x.id === el.dataset.pic);
+  if (!p) return;
+  const s = { ...p }, unit = $('#board').clientWidth / 100, x0 = e.clientX, y0 = e.clientY;
+  el.style.zIndex = 20;
   el.setPointerCapture(e.pointerId);
   el.onpointermove = m => { const dx = (m.clientX - x0) / unit, dy = (m.clientY - y0) / unit; if (size) p.w = Math.max(8, Math.min(90, s.w + dx)); else { p.x = s.x + dx; p.y = s.y + dy; } place(el, p); };
   el.onpointerup = el.onpointercancel = () => { el.onpointermove = null; save(); };
@@ -838,6 +1007,7 @@ setInterval(() => {
 }, 30000);
 document.fonts?.ready.then(growAll);
 route(); if (!state.setup) setup();
+pullCloud();
 db('readwrite', s => { const q = s.getAllKeys(); q.onsuccess = () => q.result.forEach(id => { if (!state.photos.some(p => p.id === id)) s.delete(id); }); return q; }).catch(() => {});
 })();
 </script>
