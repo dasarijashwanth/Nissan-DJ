@@ -390,7 +390,7 @@ function normalise(raw) {
 }
 const fresh = () => normalise({ v: 1, days: {}, habits: [], goals: [] });
 const load = () => { try { return normalise(JSON.parse(localStorage.getItem(STORE))) || fresh(); } catch { return fresh(); } };
-let state = load(), warned = false, syncStatus = 'saved', syncTimer = null;
+let state = load(), warned = false, syncStatus = 'saved', syncTimer = null, dirtyCloud = false, cloudLoaded = false;
 function setSyncBadge(st) {
   syncStatus = st;
   const el = document.getElementById('sync-badge');
@@ -398,19 +398,25 @@ function setSyncBadge(st) {
   el.className = 'sync-dot ' + st;
   el.innerHTML = `<i></i>${st === 'saving' ? 'Syncing' : st === 'off' ? 'Local' : 'Synced'}`;
 }
+function flushCloud(keepalive = false) {
+  if (!dirtyCloud) return;
+  clearTimeout(syncTimer);
+  syncTimer = null;
+  const payload = JSON.stringify({ state });
+  dirtyCloud = false;
+  fetch('/api/planner', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive })
+    .then(res => setSyncBadge(res.ok ? 'saved' : 'off'))
+    .catch(() => { dirtyCloud = true; setSyncBadge('off'); });
+}
 function save(skipCloud = false) {
   hideToast();
   try { localStorage.setItem(STORE, JSON.stringify(state)); }
   catch { if (!warned) { warned = true; toast('This browser is not saving your planner. Download a backup in Settings.'); } }
   if (!skipCloud) {
+    dirtyCloud = true;
     setSyncBadge('saving');
     clearTimeout(syncTimer);
-    syncTimer = setTimeout(async () => {
-      try {
-        const res = await fetch('/api/planner', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ state }) });
-        setSyncBadge(res.ok ? 'saved' : 'off');
-      } catch { setSyncBadge('off'); }
-    }, 900);
+    syncTimer = setTimeout(() => flushCloud(false), 900);
   }
 }
 async function pullCloud() {
@@ -418,6 +424,8 @@ async function pullCloud() {
     const res = await fetch('/api/planner');
     if (!res.ok) { setSyncBadge('off'); return; }
     const data = await res.json();
+    cloudLoaded = true;
+    if (dirtyCloud) return;
     if (data?.state) {
       const next = normalise(data.state);
       if (next) { state = next; save(true); render(); }
@@ -425,6 +433,8 @@ async function pullCloud() {
     setSyncBadge('saved');
   } catch { setSyncBadge('off'); }
 }
+addEventListener('pagehide', () => flushCloud(true));
+addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushCloud(true); });
 const blank = () => ({ top: [0, 1, 2].map(() => ({ t: '', d: false })), todo: [], note: '', win: '', lesson: '', focus: '', focusMins: 0, habits: {}, mood: '', water: 0, ev: [] });
 const BLANK = blank();
 const peek = k => state.days[k] || BLANK;
@@ -734,7 +744,7 @@ const VIEWS = {
     return head('Settings') + `<div class="set"><section class="card glass"><h2>You</h2><div class="fields"><label class="wide">Name<input class="in" data-set="name" value="${esc(state.name)}"></label><label class="wide">Word for ${YEAR}<input class="in" data-set="theme" value="${esc(state.theme)}"></label></div></section>
       <section class="card glass" style="--i:1"><h2>Colours</h2>${colours(state.colors)}</section>
       <section class="card glass" style="--i:2"><h2>Scene on Today</h2><label>Time of day<select class="in" data-set="scene">${[['auto', 'Follow the clock'], ['dawn', 'Dawn'], ['noon', 'Daytime'], ['dusk', 'Dusk'], ['night', 'Night']].map(([v, n]) => `<option value="${v}"${state.scene === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label></section>
-      <section class="card glass" style="--i:3"><h2>Backup</h2><p class="soft" style="margin-bottom:14px">Your planner is saved in this browser only. A backup file keeps it safe and moves it to another device.</p><div class="form" style="flex-wrap:wrap"><button class="btn main" data-act="export">Download backup</button><button class="btn" data-act="import">Restore backup</button></div></section></div>`;
+      <section class="card glass" style="--i:3"><h2>Backup</h2><p class="soft" style="margin-bottom:14px">Your planner syncs automatically to your account. Download a backup file to save a snapshot including Vision Board photos.</p><div class="form" style="flex-wrap:wrap"><button class="btn main" data-act="export">Download backup</button><button class="btn" data-act="import">Restore backup</button></div></section></div>`;
   },
 };
 const water = k => { const n = peek(k).water; return `<button class="cup" data-water="1" aria-label="Drink a glass. ${n} of ${GLASSES} so far">${cup(n)}</button><div>${dots(n)}<p class="soft">of ${GLASSES} glasses</p><button class="btn" data-water="-1" style="margin-top:8px"${n ? '' : ' disabled'}>Undo</button></div>`; };
@@ -872,7 +882,9 @@ addEventListener('keydown', e => {
   if (e.key === 'Enter' && el.dataset?.add) return addItem(el);
   if (e.key === 'Enter' && el.matches?.('textarea.t')) { e.preventDefault(); return el.blur(); }
   if (el.matches?.('.pic') && e.key.startsWith('Arrow')) {
+    if (state.boardLocked || vbGrid) return;
     e.preventDefault(); const p = state.photos.find(x => x.id === el.dataset.pic);
+    if (!p) return;
     if (e.key === 'ArrowLeft') p.x--; if (e.key === 'ArrowRight') p.x++; if (e.key === 'ArrowUp') p.y--; if (e.key === 'ArrowDown') p.y++;
     place(el, p); return save();
   }
@@ -885,7 +897,7 @@ addEventListener('submit', e => {
   if (kind === 'plan') return savePlan(f);
   const v = f.v.value.trim(); if (!v) return f.v.focus();
   if (kind === 'habit') { const m = dateAt(cur).getMonth(); state.habits.push({ id: uid(), name: v, since: key(Math.min(clamp(today()), monthStart(m) + monthLen(m) - 1)) }); }
-  if (kind === 'goal') state.goals.push({ id: uid(), title: v, now: 0, target: 10, steps: [] });
+  if (kind === 'goal') state.goals.push({ id: uid(), title: v, now: 0, target: 10, habitId: '', steps: [] });
   if (kind === 'money') { const d = new Date(); state.money.log.push({ id: uid(), a: Math.round(+v * 100) / 100 * +(e.submitter?.value || 1), on: `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}` }); }
   if (kind === 'win') { const d = new Date(); state.wins.unshift({ id: uid(), title: v, cat: f.cat.value || 'Lifestyle', on: `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)} ${d.getFullYear()}` }); confetti(); }
   save(); render(); $(`[data-form=${kind}] input`).focus();
@@ -964,7 +976,7 @@ addEventListener('click', e => {
   }
   if (ds.act === 'dj-sync') {
     toast('Syncing live balance from DJ...');
-    fetch('/api/planner/dj-summary').then(r => r.json()).then(d => {
+    fetch('/api/planner/dj-summary').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => {
       if (d && typeof d.combinedUsd === 'number') {
         djSummary = d;
         const amt = state.money.includeCar && typeof d.combinedWithCarUsd === 'number' ? d.combinedWithCarUsd : d.combinedUsd;
@@ -1042,7 +1054,7 @@ async function addPhotos(files) {
 }
 function place(el, p) { p.x = Math.max(-5, Math.min(97, p.x)); p.y = Math.max(-5, Math.min(125, p.y)); el.style.setProperty('--x', p.x); el.style.setProperty('--y', p.y); el.style.setProperty('--w', p.w); }
 addEventListener('pointerdown', e => {
-  if (state.boardLocked) return;
+  if (state.boardLocked || vbGrid) return;
   const el = e.target.closest?.('.pic,.note-card'); if (!el || e.target.closest('.x,.cap,.tag,.cdot,textarea')) return;
   const isNote = el.classList.contains('note-card');
   const size = !isNote && !!e.target.closest('.rs');
