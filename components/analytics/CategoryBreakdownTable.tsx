@@ -10,7 +10,13 @@ export interface CategoryBreakdownRow {
   previousAmount: number;
 }
 
-export function CategoryBreakdownTable({ rows }: { rows: CategoryBreakdownRow[] }) {
+export function CategoryBreakdownTable({
+  rows,
+  showMoM = true,
+}: {
+  rows: CategoryBreakdownRow[];
+  showMoM?: boolean;
+}) {
   if (rows.length === 0) {
     return (
       <Card className="flex h-72 items-center justify-center p-5 text-sm text-text-muted">
@@ -28,7 +34,7 @@ export function CategoryBreakdownTable({ rows }: { rows: CategoryBreakdownRow[] 
               <th className="px-4 py-3">Category</th>
               <th className="px-4 py-3 text-right">Amount</th>
               <th className="px-4 py-3 text-right">% of Total</th>
-              <th className="px-4 py-3 text-right">vs Last Month</th>
+              {showMoM && <th className="px-4 py-3 text-right">vs Last Month</th>}
             </tr>
           </thead>
           <tbody>
@@ -47,19 +53,21 @@ export function CategoryBreakdownTable({ rows }: { rows: CategoryBreakdownRow[] 
                   <td className="px-4 py-3 text-right tabular-nums text-text-muted">
                     {row.percentage.toFixed(1)}%
                   </td>
-                  <td className="px-4 py-3 text-right">
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-0.5 tabular-nums",
-                        direction === "up" ? "text-red-600 dark:text-red-400" : direction === "down" ? "text-emerald-600 dark:text-emerald-400" : "text-text-muted"
-                      )}
-                    >
-                      {direction === "up" && <ArrowUp className="size-3" />}
-                      {direction === "down" && <ArrowDown className="size-3" />}
-                      {direction === "flat" && <Minus className="size-3" />}
-                      {Math.abs(change).toFixed(0)}%
-                    </span>
-                  </td>
+                  {showMoM && (
+                    <td className="px-4 py-3 text-right">
+                      <span
+                        className={cn(
+                          "inline-flex items-center gap-0.5 tabular-nums",
+                          direction === "up" ? "text-red-600 dark:text-red-400" : direction === "down" ? "text-emerald-600 dark:text-emerald-400" : "text-text-muted"
+                        )}
+                      >
+                        {direction === "up" && <ArrowUp className="size-3" />}
+                        {direction === "down" && <ArrowDown className="size-3" />}
+                        {direction === "flat" && <Minus className="size-3" />}
+                        {Math.abs(change).toFixed(0)}%
+                      </span>
+                    </td>
+                  )}
                 </tr>
               );
             })}

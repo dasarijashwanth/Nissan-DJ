@@ -139,20 +139,29 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/analyt
 
   const thisMonthByCategory = groupByCategory(thisMonthExpenses);
   const lastMonthByCategory = groupByCategory(lastMonthExpenses);
-  const thisMonthTotal = Object.values(thisMonthByCategory).reduce((s, v) => s + v, 0);
+  const periodByCategory = groupByCategory(expenseTransactions);
+  const periodTotal = Object.values(periodByCategory).reduce((s, v) => s + v, 0);
 
-  const categoryBreakdownRows = Object.entries(thisMonthByCategory)
+  const categoryBreakdownRows = Object.entries(periodByCategory)
     .map(([category, amount]) => ({
       category,
       amount,
-      percentage: thisMonthTotal > 0 ? (amount / thisMonthTotal) * 100 : 0,
-      previousAmount: lastMonthByCategory[category] ?? 0,
+      percentage: periodTotal > 0 ? (amount / periodTotal) * 100 : 0,
+      previousAmount: selectedPeriod === "month" ? (lastMonthByCategory[category] ?? 0) : 0,
     }))
     .sort((a, b) => b.amount - a.amount);
 
-  const momComparisonData = categoryBreakdownRows
+  const thisMonthTotal = Object.values(thisMonthByCategory).reduce((s, v) => s + v, 0);
+  const momComparisonData = Object.entries(thisMonthByCategory)
+    .map(([category, amount]) => ({
+      category,
+      current: amount,
+      previous: lastMonthByCategory[category] ?? 0,
+      percentage: thisMonthTotal > 0 ? (amount / thisMonthTotal) * 100 : 0,
+    }))
+    .sort((a, b) => b.current - a.current)
     .slice(0, 6)
-    .map((row) => ({ category: row.category, current: row.amount, previous: row.previousAmount }));
+    .map(({ category, current, previous }) => ({ category, current, previous }));
 
   const donutData = Object.entries(groupByCategory(expenseTransactions)).map(([category, amount]) => ({
     category,
@@ -296,7 +305,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/analyt
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <SpendingDonutChart data={donutData} />
-        <CategoryBreakdownTable rows={categoryBreakdownRows} />
+        <CategoryBreakdownTable rows={categoryBreakdownRows} showMoM={selectedPeriod === "month"} />
       </div>
 
       {isVehicleMode && <CarCostTrendChart monthlyCosts={monthlyCarCosts} costPerMileTrend={costPerMileTrend} />}
