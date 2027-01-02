@@ -43,6 +43,16 @@ export function TransactionTable({ transactions }: { transactions: Transaction[]
       });
   }, [transactions, search, typeFilter, categoryFilter, sortKey, sortDir]);
 
+  const totals = useMemo(() => {
+    let income = 0;
+    let expense = 0;
+    for (const t of filtered) {
+      if (t.type === "income") income += t.amount;
+      else expense += t.amount;
+    }
+    return { income, expense, net: income - expense };
+  }, [filtered]);
+
   // #22 Duplicate Transaction Detector: same title + amount + type within 48 hours.
   const duplicates = useMemo(() => {
     const sorted = [...transactions].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
@@ -275,10 +285,43 @@ export function TransactionTable({ transactions }: { transactions: Transaction[]
         )}
 
         {filtered.length > 0 && (
-          <div className="border-t border-black/[0.08] px-4 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.08] bg-black/[0.02] px-4 py-3 text-sm">
             <p className="text-xs text-text-muted">
               Showing all {filtered.length} transaction{filtered.length === 1 ? "" : "s"}
             </p>
+            <div className="flex flex-wrap items-center gap-4 tabular-nums font-medium">
+              {typeFilter === "income" && (
+                <span className="text-emerald-600 dark:text-emerald-400">
+                  Total Income: +{formatCurrency(totals.income)}
+                </span>
+              )}
+              {typeFilter === "expense" && (
+                <span className="text-red-600 dark:text-red-400">
+                  Total Expense: -{formatCurrency(totals.expense)}
+                </span>
+              )}
+              {typeFilter === "all" && (
+                <>
+                  <span className="text-emerald-600 dark:text-emerald-400">
+                    Income: +{formatCurrency(totals.income)}
+                  </span>
+                  <span className="text-red-600 dark:text-red-400">
+                    Expense: -{formatCurrency(totals.expense)}
+                  </span>
+                  <span
+                    className={cn(
+                      "font-semibold",
+                      totals.net >= 0
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-red-600 dark:text-red-400"
+                    )}
+                  >
+                    Net: {totals.net >= 0 ? "+" : "-"}
+                    {formatCurrency(Math.abs(totals.net))}
+                  </span>
+                </>
+              )}
+            </div>
           </div>
         )}
       </Card>
